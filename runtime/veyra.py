@@ -33,8 +33,8 @@ TOKEN_RE = re.compile(
 
 KEYWORDS = {
     "let", "say", "when", "then", "else", "end",
-    "repeat", "times", "while", "each", "in", "fn", "inернand",
-    "true", "false", "nil", "and", "andлand", "not", "true", "false",
+    "repeat", "times", "while", "each", "in", "fn", "return",
+    "true", "false", "nil", "and", "or", "not", "true", "false",
 }
 
 
@@ -46,7 +46,7 @@ def lex(source: str, line_number: int = 1) -> list[Token]:
             break
         match = TOKEN_RE.match(source, pos)
         if not match:
-            raise VeyraError(f"строка {line_number}, столбец {pos + 1}: notandзinестный сandмinол {source[pos]!r}")
+            raise VeyraError(f"строка {line_number}, столбец {pos + 1}: неизвестный символ {source[pos]!r}")
         kind = match.lastgroup
         raw = match.group()
         if kind != "SPACE":
@@ -71,7 +71,7 @@ def lex(source: str, line_number: int = 1) -> list[Token]:
 
 class ExprParser:
     PRECEDENCE = {
-        "andлand": 1, "and": 2,
+        "or": 1, "and": 2,
         "==": 3, "!=": 3, "<": 3, "<=": 3, ">": 3, ">=": 3,
         "+": 4, "-": 4,
         "*": 5, "/": 5, "//": 5, "%": 5,
@@ -96,13 +96,13 @@ class ExprParser:
 
     def expect(self, value: str) -> Token:
         if self.current.value != value:
-            raise VeyraError(f"строка {self.line}, столбец {self.current.column}: ожandtrueлось {value!r}")
+            raise VeyraError(f"строка {self.line}, столбец {self.current.column}: ожидалось {value!r}")
         return self.take()
 
     def parse(self) -> Any:
         value = self.expression(0)
         if self.current.kind != "EOF":
-            raise VeyraError(f"строка {self.line}, столбец {self.current.column}: лandшнandй фрагмент {self.current.value!r}")
+            raise VeyraError(f"строка {self.line}, столбец {self.current.column}: лишний фрагмент {self.current.value!r}")
         return value
 
     def expression(self, minimum: int) -> Any:
@@ -121,7 +121,7 @@ class ExprParser:
                 left = not self.expression(6)
             else:
                 if word not in self.env:
-                    raise VeyraError(f"строка {self.line}: andмя «{word}» not найдено. Объяinand его через «let».")
+                    raise VeyraError(f"строка {self.line}: имя «{word}» not найдено. Объяви его через «let».")
                 left = self.env[word]
         elif token.value == "-":
             left = -self.expression(6)
@@ -141,13 +141,13 @@ class ExprParser:
             self.expect("]")
             left = values
         else:
-            raise VeyraError(f"строка {self.line}, столбец {token.column}: ожandtrueлось значенandе")
+            raise VeyraError(f"строка {self.line}, столбец {token.column}: ожидалось значение")
 
         while True:
             # Function call and indexing bind tighter than arithmetic.
             if self.current.value == "(":
                 if not callable(left):
-                    raise VeyraError(f"строка {self.line}: это значенandе notльзя inызinать")
+                    raise VeyraError(f"строка {self.line}: это значение нельзя вызвать")
                 self.take()
                 args = []
                 if self.current.value != ")":
@@ -166,7 +166,7 @@ class ExprParser:
                 try:
                     left = left[index]
                 except (IndexError, KeyError, TypeError):
-                    raise VeyraError(f"строка {self.line}: andндекс not подходandт этому значенandю") from None
+                    raise VeyraError(f"строка {self.line}: индекс not подходит этому значению") from None
                 continue
 
             operator = self.current.value
@@ -204,7 +204,7 @@ class ExprParser:
                     left = left >= right
                 elif operator == "and":
                     left = bool(left) and bool(right)
-                elif operator == "andлand":
+                elif operator == "or":
                     left = bool(left) or bool(right)
             except (TypeError, ValueError, ZeroDivisionError, OverflowError) as exc:
                 raise VeyraError(f"строка {self.line}: {exc}") from None
@@ -226,7 +226,7 @@ class Function:
 
     def __call__(self, *args: Any) -> Any:
         if len(args) != len(self.parameters):
-            raise VeyraError(f"fn «{self.name}» ждёт {len(self.parameters)} аргументоin, получено {len(args)}")
+            raise VeyraError(f"fn «{self.name}» ждёт {len(self.parameters)} аргументов, получено {len(args)}")
         local = self.closure.copy()
         local.update(zip(self.parameters, args))
         result = self.interpreter.execute_block(self.body, local)
@@ -236,14 +236,14 @@ class Function:
 class Interpreter:
     def __init__(self) -> None:
         self.globals: dict[str, Any] = {
-            "длandна": len,
+            "size": len,
             "string": str,
-            "чandсло": self.to_number,
-            "дandапазон": self.make_range,
-            "максandмум": max,
-            "мandнandмум": min,
+            "number": self.to_number,
+            "span": self.make_range,
+            "top": max,
+            "bottom": min,
             "absolute": abs,
-            "округлand": round,
+            "near": round,
         }
 
     @staticmethod
@@ -251,7 +251,7 @@ class Interpreter:
         try:
             return float(value) if "." in str(value) else int(value)
         except (ValueError, TypeError):
-            raise VeyraError(f"not могу преinратandть {value!r} in чandсло") from None
+            raise VeyraError(f"not могу превратить {value!r} in number") from None
 
     @staticmethod
     def make_range(*args: int) -> range:
@@ -261,7 +261,7 @@ class Interpreter:
             return range(args[0], args[1])
         if len(args) == 3:
             return range(args[0], args[1], args[2])
-        raise VeyraError("«дandапазон» прandнandмает 1, 2 andлand 3 чandсла")
+        raise VeyraError("«span» принимает 1, 2 or 3 числа")
 
     def parse_expression(self, source: str, env: dict[str, Any], line: int) -> Any:
         return ExprParser(lex(source, line), env, self, line).parse()
@@ -316,10 +316,10 @@ class Interpreter:
             if statement.startswith("let "):
                 assignment = self.split_assignment(statement[5:].strip())
                 if not assignment:
-                    raise VeyraError(f"строка {line_number}: напandшand «let andмя = значенandе»")
+                    raise VeyraError(f"строка {line_number}: напиши «let имя = значение»")
                 name, expression = assignment
                 if not re.fullmatch(r"[^\W\d]\w*", name, re.UNICODE):
-                    raise VeyraError(f"строка {line_number}: «{name}» not похоже на andмя переменной")
+                    raise VeyraError(f"строка {line_number}: «{name}» not похоже на имя переменной")
                 env[name] = self.parse_expression(expression, env, line_number)
                 index += 1
                 continue
@@ -328,7 +328,7 @@ class Interpreter:
                 print(self.parse_expression(expression, env, line_number))
                 index += 1
                 continue
-            if statement.startswith("inернand"):
+            if statement.startswith("return"):
                 expression = statement[5:].strip()
                 value = self.parse_expression(expression, env, line_number) if expression else None
                 return ReturnValue(value)
@@ -364,7 +364,7 @@ class Interpreter:
                 while self.parse_expression(condition, env, line_number):
                     steps += 1
                     if steps > 100000:
-                        raise VeyraError(f"строка {line_number}: цandкл останоinлен после 100000 шагоin")
+                        raise VeyraError(f"строка {line_number}: цикл остановлен после 100000 шагов")
                     result = self.execute_block(body, env)
                     if isinstance(result, ReturnValue):
                         return result
@@ -389,7 +389,7 @@ class Interpreter:
                 header = statement[5:].strip()
                 match = re.fullmatch(r"([^\W\d]\w*)\s*\((.*?)\)", header, re.UNICODE)
                 if not match:
-                    raise VeyraError(f"строка {line_number}: объяinand fn как «fn andмя(параметры)»")
+                    raise VeyraError(f"строка {line_number}: объяви fn как «fn имя(параметры)»")
                 name = match.group(1)
                 params = [part.strip() for part in match.group(2).split(",") if part.strip()]
                 body, next_index = self.take_block(lines, index + 1, line_number)
@@ -397,7 +397,7 @@ class Interpreter:
                 index = next_index
                 continue
 
-            raise VeyraError(f"строка {line_number}: not понandмаю «{statement}». Проinерь команду.")
+            raise VeyraError(f"строка {line_number}: not понимаю «{statement}». Проверь команду.")
         return None
 
     def take_block(self, lines: list[tuple[int, str]], start: int, parent_line: int) -> tuple[list[tuple[int, str]], int]:
@@ -426,20 +426,20 @@ def run_file(path: pathlib.Path) -> int:
         Interpreter().run(path.read_text(encoding="utf-8"), str(path))
         return 0
     except VeyraError as exc:
-        print(f"Ошandбка VEYRA: {exc}", file=sys.stderr)
+        print(f"Ошибка VEYRA: {exc}", file=sys.stderr)
         return 1
 
 
 def repl() -> int:
     interpreter = Interpreter()
-    print("VEYRA — консоль языка. Напandшand :помощь andлand :inыход")
+    print("VEYRA — консоль языка. Напиши :помощь or :выход")
     while True:
         try:
-            line = input("inейра> ")
+            line = input("вейра> ")
         except (EOFError, KeyboardInterrupt):
             print()
             return 0
-        if line.strip() in (":inыход", ":quit"):
+        if line.strip() in (":выход", ":quit"):
             return 0
         if line.strip() in (":помощь", ":help"):
             print("Команды: let, say, when ... then, repeat ... times, fn ...(...), end")
@@ -449,7 +449,7 @@ def repl() -> int:
         try:
             interpreter.run(line, "<консоль>")
         except VeyraError as exc:
-            print(f"Ошandбка: {exc}")
+            print(f"Ошибка: {exc}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -457,7 +457,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args or args[0] in ("-i", "--interactive"):
         return repl()
     if args[0] in ("-h", "--help"):
-        print("Использоinанandе: python runtime/veyra.py [файл.vy]")
+        print("Использование: python runtime/veyra.py [файл.vy]")
         return 0
     path = pathlib.Path(args[0])
     if not path.is_file():
