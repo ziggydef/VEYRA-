@@ -121,7 +121,7 @@ class ExprParser:
                 left = not self.expression(6)
             else:
                 if word not in self.env:
-                    raise VeyraError(f"строка {self.line}: имя «{word}» not найдено. Объяви его через «let».")
+                    raise VeyraError(f"строка {self.line}: имя «{word}» не найдено. Объяви его через «let».")
                 left = self.env[word]
         elif token.value == "-":
             left = -self.expression(6)
@@ -166,7 +166,7 @@ class ExprParser:
                 try:
                     left = left[index]
                 except (IndexError, KeyError, TypeError):
-                    raise VeyraError(f"строка {self.line}: индекс not подходит этому значению") from None
+                    raise VeyraError(f"строка {self.line}: индекс не подходит этому значению") from None
                 continue
 
             operator = self.current.value
@@ -397,7 +397,7 @@ class Interpreter:
                 index = next_index
                 continue
 
-            raise VeyraError(f"строка {line_number}: not понимаю «{statement}». Проверь команду.")
+            raise VeyraError(f"строка {line_number}: не понимаю «{statement}». Проверь команду.")
         return None
 
     def take_block(self, lines: list[tuple[int, str]], start: int, parent_line: int) -> tuple[list[tuple[int, str]], int]:
@@ -412,7 +412,7 @@ class Interpreter:
                 depth -= 1
             elif text == "else" and depth == 0:
                 return lines[start:index], index
-        raise VeyraError(f"строка {parent_line}: блок not закрыт командой «end»")
+        raise VeyraError(f"строка {parent_line}: блок не закрыт командой «end»")
 
     def take_else(self, lines: list[tuple[int, str]], start: int, parent_line: int) -> tuple[list[tuple[int, str]], int]:
         if start >= len(lines) or lines[start][1] != "else":
@@ -461,7 +461,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     path = pathlib.Path(args[0])
     if not path.is_file():
-        print(f"Файл not найден: {path}", file=sys.stderr)
+        print(f"Файл не найден: {path}", file=sys.stderr)
         return 2
     return run_file(path)
 
