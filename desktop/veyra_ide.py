@@ -10,7 +10,7 @@ import sys
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(getattr(sys, "_MEIPASS", pathlib.Path(__file__).resolve().parents[1]))
 RUNTIME = ROOT / "runtime" / "veyra.py"
 KEYWORDS = {"if", "else", "while", "for", "in", "fn", "return", "true", "false", "null", "and", "or", "not"}
 
