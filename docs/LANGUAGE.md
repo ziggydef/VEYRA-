@@ -1,6 +1,6 @@
 # VEYRA language reference
 
-VEYRA is an English-keyword language with its own lexer, expression parser and evaluator. Source files use `.vy`.
+VEYRA is a language with its own lexer, expression parser and evaluator. Source files use `.vy`. Its native syntax stays compact; optional Python interoperability connects programs to the Python runtime available on the current platform.
 
 ## Core syntax
 
@@ -27,11 +27,9 @@ Blocks close with `end`. Indentation is visual; explicit block markers determine
 - `each item in values` — iterate over values
 - `for item in range(start, stop, step)` — familiar alias for `each`
 - `fn name(parameters)` — define a function
-- `return expression` — return from a function
+- `return expression` — return a value
 
 ## Updating variables
-
-Compound assignment and increment are supported:
 
 ```veyra
 let score = 10
@@ -42,22 +40,37 @@ score /= 2
 score++
 ```
 
-These are shorthand for assigning the result back to the same variable.
+## Values and standard library
 
-## Values and operators
+Numbers, quoted strings, booleans, `nil`, and lists are supported.
 
-Numbers, quoted strings, `true`, `false`, `nil`, and lists are supported.
+Operators: `+ - * / // % ** == != < <= > >= and or not`.
 
-Arithmetic: `+ - * / // % **`.
-Comparison: `== != < <= > >=`.
-Logic: `and`, `or`, `not`.
+The built-in library includes collection helpers (`append`, `remove`, `pop`, `sorted`, `reversed`, `join`, `split`, `enumerate`, `zip`, `map`, `filter`), aggregates (`sum`, `all`, `any`, `min`, `max`), numeric helpers (`abs`, `round`, `pow`, `divmod`, `sqrt`, `sin`, `cos`, `tan`, `floor`, `ceil`, `log`, `log10`), random helpers, time helpers, and file operations.
 
-## Standard library
+## Python interoperability
 
-Basic: `size`, `string`, `number`, `span`, `range`, `top`, `bottom`, `absolute`, `near`.
-Lists and strings: `append`, `remove`, `pop`, `sorted`, `reversed`, `join`, `split`, `contains`, `index_of`.
-Math and utilities: `sqrt`, `sin`, `cos`, `tan`, `floor`, `ceil`, `random`, `random_int`, `clock`.
-Files: `read_file`, `write_file`, `file_exists`, `make_dir`, `list_files`. File functions use the permissions available to VEYRA; on Android this is limited by the app sandbox.
+Use `use` to import a module into the shared runtime namespace. A `python` block runs multiline Python code, and `python_eval` evaluates a Python expression. VEYRA variables declared at top level are visible inside Python blocks, and Python values created there can be read with `python_eval`.
+
+```veyra
+use math
+use json
+
+let radius = 5
+python
+    area = math.pi * radius ** 2
+    data = json.dumps({"area": area})
+end
+
+say python_eval("round(area, 2)")
+say python_eval("data")
+```
+
+This provides access to Python's standard library and third-party packages installed in the current runtime. Desktop and Android do not automatically have identical package sets: Android packages must be included in the app build, while desktop packages are installed in the desktop Python environment. Python interoperability is powerful and executes real Python code; only run trusted source files.
+
+## Files
+
+`read_file`, `write_file`, `file_exists`, `make_dir`, and `list_files` use the permissions available to VEYRA. Android access is limited by the app sandbox and Android storage permissions.
 
 ## Example: sum 1 through 5
 
@@ -73,4 +86,4 @@ Output: `15`.
 
 ## Parsing
 
-VEYRA tokenizes its source, parses expressions with its own precedence parser, and evaluates statements in its own runtime. Python AST is not used to parse VEYRA programs.
+VEYRA's native statements and expressions are handled by its own lexer, parser, and evaluator. Python blocks are an explicit interoperability feature, not the parser for ordinary VEYRA code.
