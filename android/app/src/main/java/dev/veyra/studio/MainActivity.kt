@@ -137,9 +137,10 @@ private fun VeyraStudio(
 
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                SmallAction("＋ New", Modifier.weight(1f)) { code = ""; fileName = "untitled.vy"; status = "NEW FILE" }
-                SmallAction("Open", Modifier.weight(1f)) { openLauncher.launch(arrayOf("text/*", "application/octet-stream")) }
-                SmallAction("Save / ↓", Modifier.weight(1.2f), emphasized = true) { saveLauncher.launch(fileName.ifBlank { "program.vy" }) }
+                SmallAction("＋ New", Modifier.weight(0.85f)) { code = ""; fileName = "untitled.vy"; status = "NEW FILE" }
+                SmallAction("Open", Modifier.weight(0.85f)) { openLauncher.launch(arrayOf("text/*", "application/octet-stream")) }
+                SmallAction("Save ↓", Modifier.weight(1.05f), emphasized = true) { saveLauncher.launch(fileName.ifBlank { "program.vy" }) }
+                SmallAction("Contact", Modifier.weight(0.9f)) { contact() }
             }
 
             Spacer(Modifier.height(12.dp))
@@ -225,7 +226,7 @@ private fun VeyraStudio(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text("Commands use Android's sh (not Bash). Files are confined to the app workspace; this is not root.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+            Text("Commands use Android's sh (not Bash). Working directory is the app workspace; commands run with app permissions, not root.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
         }
     }
 }
