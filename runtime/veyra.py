@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import pathlib
+import re
 import sys
 import traceback
 from dataclasses import dataclass
@@ -36,6 +37,50 @@ class VeyraFunction:
         return result.value if isinstance(result, ReturnSignal) else None
 
 
+def normalize_source(source: str) -> str:
+    """Translate VEYRA literals outside strings and comments."""
+    lines = source.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    result = []
+    literals = {"true": "True", "false": "False", "null": "None"}
+    for line in lines:
+        out = []
+        i = 0
+        quote = None
+        escaped = False
+        while i < len(line):
+            ch = line[i]
+            if quote:
+                out.append(ch)
+                if escaped:
+                    escaped = False
+                elif ch == "\\":
+                    escaped = True
+                elif ch == quote:
+                    quote = None
+                i += 1
+                continue
+            if ch in ("'", '"'):
+                quote = ch
+                out.append(ch)
+                i += 1
+                continue
+            if ch == "#":
+                out.append(line[i:])
+                break
+            if ch.isalpha() or ch == "_":
+                j = i + 1
+                while j < len(line) and (line[j].isalnum() or line[j] == "_"):
+                    j += 1
+                word = line[i:j]
+                out.append(literals.get(word, word))
+                i = j
+                continue
+            out.append(ch)
+            i += 1
+        result.append("".join(out))
+    return "\n".join(result)
+
+
 class Interpreter:
     def __init__(self) -> None:
         self.globals: dict[str, Any] = {
@@ -65,9 +110,8 @@ class Interpreter:
     def run(self, source: str, filename: str = "<memory>") -> Any:
         # Keep the first language version easy to learn: Python-shaped blocks,
         # but with VEYRA words and a restricted evaluator.
-        normalized = source.replace("\\r\\n", "\\n")
-        normalized = normalized.replace("true", "True").replace("false", "False").replace("null", "None")
-        normalized = __import__("re").sub(r"(?m)^(\\s*)fn\\s+", r"\\1def ", normalized)
+        normalized = normalize_source(source)
+        normalized = re.sub(r"(?m)^(\s*)fn\s+", r"\1def ", normalized)
         try:
             tree = ast.parse(normalized, filename=filename, mode="exec")
         except SyntaxError as exc:
