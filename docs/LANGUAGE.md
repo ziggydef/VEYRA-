@@ -1,88 +1,47 @@
-# VEYRA — справочник языка
+# VEYRA language reference
 
-VEYRA имеет собственный синтаксис and собственный интерпретатор. Команды not являются псевдонимами Python.
+VEYRA is an English-keyword language with its own lexer, expression parser and evaluator. Source files use `.vy`.
 
-## Основы
+## Core syntax
 
-- Файл программы: \`.vy\`
-- Одна команда на строку
-- Блоки закрываются словом \`end\`
-- Комментарий начинается с \`#\`
-- Строки пишутся in двойных or одинарных кавычках
-- Имена переменных могут содержать буквы, цифры and подчёркивание
+```veyra
+let title = "VEYRA"
+say title
 
-## Значения
-
-- Числа: \`12\`, \`3.14\`
-- Текст: \`"привет"\`
-- Логика: \`true\`, \`false\`
-- Пустое значение: \`nil\`
-- Список: \`[1, 2, 3]\`
-
-## Команды
-
-### Переменная
-
-\`let имя = выражение\`
-
-### Вывод
-
-\`say выражение\`
-
-### Условие
-
-\`\`\`veyra
-when условие then
-    команды
+when title == "VEYRA" then
+    say "Matched"
 else
-    команды
+    say "No match"
 end
-\`\`\`
+```
 
-### Повтор заданное number times
+Blocks are closed with `end`. Indentation is visual; explicit block markers determine nesting.
 
-\`\`\`veyra
-repeat 5 times
-    команды
-end
-\`\`\`
+## Statements
 
-### Повтор while условие верно
+- `let name = expression` — create or update a variable
+- `say expression` — output a value
+- `when condition then` / `else` / `end` — conditional
+- `repeat count times` — counted loop
+- `while condition` — condition loop
+- `each item in values` — iterate over values
+- `fn name(parameters)` — define a function
+- `return expression` — return from a function
 
-\`\`\`veyra
-while условие
-    команды
-end
-\`\`\`
+## Values and operators
 
-### Перебор
+Numbers, quoted strings, `true`, `false`, `nil`, and lists are supported.
 
-\`\`\`veyra
-each элемент in список
-    команды
-end
-\`\`\`
+Arithmetic: `+ - * / // % **`.
 
-### Функция
+Comparison: `== != < <= > >=`.
 
-\`\`\`veyra
-fn имя(параметр)
-    return выражение
-end
-\`\`\`
+Logic: `and`, `or`, `not`.
 
-## Операторы
+## Built-ins
 
-Арифметика: \`+\`, \`-\`, \`*\`, \`/\`, \`//\`, \`%\`, \`**\`.
+`size`, `string`, `number`, `span`, `top`, `bottom`, `absolute`, `near`.
 
-Сравнение: \`==\`, \`!=\`, \`<\`, \`<=\`, \`>\`, \`>=\`.
+## Parsing
 
-Логика: \`and\`, \`or\`, \`not\`.
-
-## Встроенные функции
-
-\`size\`, \`string\`, \`number\`, \`span\`, \`top\`, \`bottom\`, \`absolute\`, \`near\`.
-
-## Архитектура
-
-Исходный string проходит через VEYRA lexer, собственный разбор выражений and evaluator. Python AST not используется each разбора пользовательского кода.
+VEYRA tokenizes its source, parses expressions with its own precedence parser, and evaluates statements in its own runtime. Python AST is not used to parse VEYRA programs.
