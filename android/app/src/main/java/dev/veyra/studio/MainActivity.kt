@@ -110,7 +110,7 @@ private fun VeyraStudio() {
 }
 
 private object VeyraHighlight : VisualTransformation {
-    private val keywords = Regex("\\b(пусть|скажи|если|тогда|иначе|всё|повтори|раз|пока|для|в|дело|верни|да|нет|пусто|и|или|не)\\b")
+    private val keywords = Regex("\\b(let|say|when|then|else|end|repeat|times|while|each|in|fn|return|true|false|nil|and|or|not)\\b")
     private val strings = Regex("\"(?:\\\\.|[^\"\\\\])*\"")
     private val numbers = Regex("\\b\\d+(?:\\.\\d+)?\\b")
     private val comments = Regex("#[^\\n]*")
