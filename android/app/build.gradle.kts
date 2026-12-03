@@ -18,6 +18,12 @@ android {
     }
 
     buildFeatures { compose = true }
+    sourceSets {
+        getByName("main") {
+            python.srcDir("../../runtime")
+            python.srcDir("src/main/python")
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -26,13 +32,7 @@ android {
 }
 
 python {
-    // Use the reference interpreter from the repository root; no duplicate runtime copy.
-    sourceSets {
-        getByName("main") {
-            srcDir("../../runtime")
-            srcDir("src/main/python")
-        }
-    }
+    buildPython("python3")
 }
 
 dependencies {
