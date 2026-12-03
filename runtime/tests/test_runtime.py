@@ -34,7 +34,7 @@ class InterpreterTests(unittest.TestCase):
         self.assertEqual(self.run_source(source), "4\n5\n")
 
     def test_unknown_name_is_helpful(self):
-        with self.assertRaisesRegex(VeyraError, "not найдено"):
+        with self.assertRaisesRegex(VeyraError, "не найдено"):
             Interpreter().run("say missing_name\n")
 
 
