@@ -1,32 +1,28 @@
 # VEYRA architecture
 
-## Source of truth
+## Language core
 
-The language specification defines behavior. The interpreter, editor and CLI must conform to it. Editors may provide diagnostics and convenience features, but must not silently change program meaning.
+VEYRA has its own tokenizer, expression parser and evaluator in \`runtime/veyra.py\`. User programs are written in VEYRA syntax, not Python syntax.
 
-## Runtime pipeline
-
-1. Read UTF-8 source.
-2. Lex source into tokens with filename, line and column.
-3. Parse tokens into an abstract syntax tree.
-4. Validate names and syntax.
-5. Execute the tree in a controlled environment.
-6. Send output and diagnostics to the host interface.
-
-The initial reference runtime is a Python prototype. It is intentionally restricted and is not a security sandbox for hostile programs. A production runtime should use VEYRA's own lexer/parser and explicit standard-library permissions.
+The current implementation:
+1. Reads UTF-8 source and preserves source line numbers.
+2. Tokenizes VEYRA literals, names and operators.
+3. Parses expressions with VEYRA-specific precedence.
+4. Executes commands such as \`пусть\`, \`скажи\`, \`если\`, \`повтори\` and \`дело\`.
+5. Produces friendly diagnostics in Russian.
 
 ## Host applications
 
 - CLI: file runner and interactive console.
-- Desktop: editor, file operations, diagnostics and REPL.
-- Android: editor, diagnostics, run action and console.
+- Desktop: editor, file operations, syntax highlighting, run action and output.
+- Android: editor, highlighting, run action and console panel.
 
-The host applications should call the same language engine or pass conformance tests against it. Platform UI code must not contain language semantics.
+All hosts call the same interpreter source. The UI must not implement separate language semantics.
 
-## Error model
+## Design direction
 
-Every diagnostic should include a stable code, severity, message and source range. A user-facing message should explain the problem and, when practical, give a repair hint.
+The language should stay short, readable and distinct. Prefer clear native keywords over borrowed syntax. Changes to commands must update the README, language reference, examples, syntax highlighting and conformance tests together.
 
-## Current prototype limitation
+## Limitations
 
-The first runtime uses Python's parser for a Python-shaped subset. This accelerates early experiments, but it is a temporary implementation detail. VEYRA syntax and behavior must not be defined as "whatever Python accepts."
+This is an early interpreter, not a security sandbox. Programs should only be run from trusted sources. The current runtime does not yet include modules, package management, debugger, formatter or a complete terminal emulator.
