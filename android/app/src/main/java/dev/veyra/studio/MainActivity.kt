@@ -31,6 +31,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import java.util.function.Consumer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -151,7 +152,7 @@ private fun VeyraStudio(
                 SmallAction("＋ New", Modifier.weight(0.85f)) { code = ""; fileName = "untitled.vy"; status = "NEW FILE" }
                 SmallAction("Open", Modifier.weight(0.85f)) { openLauncher.launch(arrayOf("text/*", "application/octet-stream")) }
                 SmallAction("Save ↓", Modifier.weight(1.05f), emphasized = true) { saveLauncher.launch(fileName.ifBlank { "program.vy" }) }
-                SmallAction("Telegram ↗", Modifier.weight(0.9f)) { contact() }
+                SmallAction("Связаться с разработчиком", Modifier.weight(1.7f)) { contact() }
             }
 
             Spacer(Modifier.height(12.dp))
@@ -182,15 +183,24 @@ private fun VeyraStudio(
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrimaryRunButton(Modifier.weight(1.5f)) {
-                    try {
-                        val result = Python.getInstance().getModule("mobile_bridge").callAttr("run_code", code).toJava(Array<String>::class.java)
-                        output = listOf(result[0], result[1]).filter { it.isNotBlank() }.joinToString("\n").ifBlank { "Program finished with no output." }
-                        status = if (result[1].isNullOrBlank()) "RUN COMPLETE" else "RUN WITH ERRORS"
-                    } catch (e: Exception) {
-                        output = "Could not start VEYRA runtime:\n${e.message}"
-                        status = "RUNTIME ERROR"
-                    }
+                    output = ""
+                    status = "RUNNING"
                     consoleOpen = true
+                    val source = code
+                    Thread {
+                        try {
+                            val callback = Consumer<String> { chunk ->
+                                android.os.Handler(android.os.Looper.getMainLooper()).post { output += chunk }
+                            }
+                            val result = Python.getInstance().getModule("mobile_bridge").callAttr("run_code", source, callback).toJava(Array<String>::class.java)
+                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                status = if (result[1].isNullOrBlank()) "RUN COMPLETE" else "RUN WITH ERRORS"
+                                if (output.isBlank()) output = "Program finished with no output."
+                            }
+                        } catch (e: Exception) {
+                            android.os.Handler(android.os.Looper.getMainLooper()).post { output += "\nRuntime error: " + e.message; status = "RUNTIME ERROR" }
+                        }
+                    }.start()
                 }
                 SmallAction("Console", Modifier.weight(1f)) { consoleOpen = true }
                 SmallAction("Shell  >_", Modifier.weight(1f)) { terminalOpen = true }
