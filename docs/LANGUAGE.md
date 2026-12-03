@@ -1,81 +1,88 @@
-# VEYRA language reference
+# VEYRA — справочник языка
 
-This document records the language contract. The reference interpreter currently supports a growing subset; see the README and roadmap for implementation status.
+VEYRA имеет собственный синтаксис и собственный интерпретатор. Команды не являются псевдонимами Python.
 
-## Lexical rules
+## Основы
 
-- UTF-8 source files use the .vy extension.
-- Newlines separate statements.
-- Indentation uses spaces; four spaces are recommended.
-- A hash starts a comment through the end of the line.
-- Identifiers start with a letter or underscore and may contain digits.
-- Strings use double quotes.
-- Numbers are integers or decimal numbers.
+- Файл программы: \`.vy\`
+- Одна команда на строку
+- Блоки закрываются словом \`всё\`
+- Комментарий начинается с \`#\`
+- Строки пишутся в двойных или одинарных кавычках
+- Имена переменных могут содержать буквы, цифры и подчёркивание
 
-## Values
+## Значения
 
-| Value | Example |
-|---|---|
-| Number | 42, 3.14 |
-| Text | "hello" |
-| Boolean | true, false |
-| Empty | null |
-| List | [1, 2, 3] |
+- Числа: \`12\`, \`3.14\`
+- Текст: \`"привет"\`
+- Логика: \`да\`, \`нет\`
+- Пустое значение: \`пусто\`
+- Список: \`[1, 2, 3]\`
 
-## Operators
+## Команды
 
-Arithmetic: +, -, *, /, //, %, **
+### Переменная
 
-Comparison: ==, !=, <, <=, >, >=, in, not in
+\`пусть имя = выражение\`
 
-Boolean: and, or, not
+### Вывод
 
-Indexing: values[index]
+\`скажи выражение\`
 
-## Statements
+### Условие
 
-Assignment: name = expression
+\`\`\`veyra
+если условие тогда
+    команды
+иначе
+    команды
+всё
+\`\`\`
 
-Output: print(expression)
+### Повтор заданное число раз
 
-Conditional:
+\`\`\`veyra
+повтори 5 раз
+    команды
+всё
+\`\`\`
 
-    if condition:
-        statement
-    else:
-        statement
+### Повтор пока условие верно
 
-Loop:
+\`\`\`veyra
+пока условие
+    команды
+всё
+\`\`\`
 
-    while condition:
-        statement
+### Перебор
 
-Iteration:
+\`\`\`veyra
+для элемент в список
+    команды
+всё
+\`\`\`
 
-    for item in collection:
-        statement
+### Функция
 
-Function:
+\`\`\`veyra
+дело имя(параметр)
+    верни выражение
+всё
+\`\`\`
 
-    fn name(parameter):
-        return expression
+## Операторы
 
-## Built-in functions
+Арифметика: \`+\`, \`-\`, \`*\`, \`/\`, \`//\`, \`%\`, \`**\`.
 
-- print(value, ...): write values to the console.
-- len(value): return the number of items.
-- str(value): convert a value to text.
-- number(value): convert text or a value to a number.
-- range(start, stop): create a range for iteration.
-- min(values): smallest value.
-- max(values): largest value.
-- abs(value): absolute value.
-- round(value): round a number.
+Сравнение: \`==\`, \`!=\`, \`<\`, \`<=\`, \`>\`, \`>=\`.
 
-## Errors
+Логика: \`и\`, \`или\`, \`не\`.
 
-The runtime should report source filename and line whenever possible. Unknown names should include a suggestion to define the variable or check spelling. Runtime implementation details should not be exposed as the primary diagnostic.
+## Встроенные функции
 
-## Compatibility
+\`длина\`, \`текст\`, \`число\`, \`диапазон\`, \`максимум\`, \`минимум\`, \`модуль\`, \`округли\`.
 
-This is a living specification. A syntax change must update this document, tests and examples in the same change.
+## Архитектура
+
+Исходный текст проходит через VEYRA lexer, собственный разбор выражений и evaluator. Python AST не используется для разбора пользовательского кода.
