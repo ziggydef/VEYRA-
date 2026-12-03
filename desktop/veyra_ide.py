@@ -12,7 +12,7 @@ from tkinter import filedialog, messagebox, ttk
 
 ROOT = pathlib.Path(getattr(sys, "_MEIPASS", pathlib.Path(__file__).resolve().parents[1]))
 RUNTIME = ROOT / "runtime" / "veyra.py"
-KEYWORDS = {"пусть", "скажи", "если", "тогда", "иначе", "всё", "повтори", "раз", "пока", "для", "в", "дело", "верни", "да", "нет", "пусто", "и", "или", "не"}
+KEYWORDS = {"let", "say", "when", "then", "else", "end", "repeat", "times", "while", "each", "in", "fn", "return", "true", "false", "nil", "and", "or", "not"}
 
 
 class VeyraIDE(tk.Tk):
@@ -23,7 +23,7 @@ class VeyraIDE(tk.Tk):
         self.configure(bg="#17171d")
         self.current_file = None
         self._build_ui()
-        self.editor.insert("1.0", 'name = "world"\nprint("Hello, " + name + "!")\n')
+        self.editor.insert("1.0", 'let name = "world"\nsay "Hello, " + name + "!"\n')\n')
         self.highlight()
 
     def _build_ui(self):
