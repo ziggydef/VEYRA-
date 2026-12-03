@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun VeyraStudio() {
-    var code by remember { mutableStateOf("name = \"world\"\nprint(\"Hello, \" + name + \"!\")\n") }
+    var code by remember { mutableStateOf("пусть имя = \"мир\"\nскажи \"Привет, \" + имя + \"!\"\n") }
     var output by remember { mutableStateOf("Ready. Press Run to execute your VEYRA program.") }
     var command by remember { mutableStateOf("") }
 
