@@ -53,10 +53,9 @@ def lex(source: str, line_number: int = 1) -> list[Token]:
             if kind == "STRING":
                 quote = raw[0]
                 body = raw[1:-1]
-                try:
-                    value = bytes(body, "utf-8").decode("unicode_escape") if "\\" in body else body
-                except UnicodeDecodeError:
-                    value = body
+                value = (body.replace(r"\n", "\n").replace(r"\t", "\t")
+                          .replace(r"\r", "\r").replace(r"\"", '"')
+                          .replace(r"\'", "'").replace(r"\\", "\\"))
                 tokens.append(Token("STRING", value, pos + 1))
             elif kind == "NUMBER":
                 value = float(raw) if "." in raw else int(raw)
