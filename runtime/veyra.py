@@ -386,7 +386,7 @@ class Interpreter:
                 continue
 
             if statement.startswith("fn ") and statement.endswith(")"):
-                header = statement[5:].strip()
+                header = statement[3:].strip()
                 match = re.fullmatch(r"([^\W\d]\w*)\s*\((.*?)\)", header, re.UNICODE)
                 if not match:
                     raise VeyraError(f"строка {line_number}: объяви fn как «fn имя(параметры)»")
