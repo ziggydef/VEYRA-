@@ -17,6 +17,7 @@ from veyra import Interpreter, VeyraError
 _COMPOUND = re.compile(r"^(\s*)(?:let\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*(\+=|-=|\*=|/=|%=)\s*(.+?)\s*$")
 _INCREMENT = re.compile(r"^(\s*)(?:let\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*(\+\+|--)\s*$")
 _FOR = re.compile(r"^(\s*)for\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\s+(.+?)\s*$")
+_CALL = re.compile(r"^(\s*)([A-Za-z_][A-Za-z0-9_]*\s*\(.*\))\s*$")
 
 def _append(items: list, value: Any) -> list:
     items.append(value)
@@ -120,7 +121,7 @@ class VeyraPlusInterpreter(Interpreter):
     @staticmethod
     def _normalize(source: str) -> str:
         normalized = []
-        for line in source.splitlines():
+        for line_number, line in enumerate(source.splitlines(), 1):
             match = _FOR.match(line)
             if match:
                 indent, name, iterable = match.groups()
@@ -133,6 +134,10 @@ class VeyraPlusInterpreter(Interpreter):
             if match:
                 indent, name, operator = match.groups()
                 line = f"{indent}let {name} = {name} {'+ 1' if operator == '++' else '- 1'}"
+            match = _CALL.match(line)
+            if match:
+                indent, expression = match.groups()
+                line = f"{indent}let __veyra_expr_{line_number} = {expression}"
             normalized.append(line)
         return "\n".join(normalized)
 
