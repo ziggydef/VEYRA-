@@ -54,15 +54,28 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 
-private val bg = Color(0xFF08090B)
-private val panel = Color(0xFF111318)
-private val panel2 = Color(0xFF191C22)
-private val stroke = Color(0xFF292D35)
-private val fg = Color(0xFFF2F3F5)
-private val muted = Color(0xFF8A909B)
-private val orange = Color(0xFFFF762B)
-private val orangeSoft = Color(0xFFFFA064)
-private val green = Color(0xFF9BE7B1)
+private var bg by mutableStateOf(Color(0xFF08090B))
+private var panel by mutableStateOf(Color(0xFF111318))
+private var panel2 by mutableStateOf(Color(0xFF191C22))
+private var stroke by mutableStateOf(Color(0xFF292D35))
+private var fg by mutableStateOf(Color(0xFFF2F3F5))
+private var muted by mutableStateOf(Color(0xFF8A909B))
+private var orange by mutableStateOf(Color(0xFFFF762B))
+private var orangeSoft by mutableStateOf(Color(0xFFFFA064))
+private var green by mutableStateOf(Color(0xFF9BE7B1))
+private var visualEffectsEnabled by mutableStateOf(true)
+private fun applyPalette(name:String) {
+ val p=when(name) {
+ "Cyber Blue"->listOf(0xFF07111B,0xFF0D1A27,0xFF132536,0xFF294052,0xFFEAF5FF,0xFF8CA8BF,0xFF45B8FF,0xFF8BD7FF,0xFF9BE7B1)
+ "Violet"->listOf(0xFF100B18,0xFF191225,0xFF241A33,0xFF3B2A50,0xFFF5EEFF,0xFFA99AB8,0xFFB77AFF,0xFFD5B0FF,0xFF9BE7B1)
+ "Emerald"->listOf(0xFF07130F,0xFF0D1D16,0xFF14291F,0xFF294536,0xFFEAF8EF,0xFF91AA9A,0xFF42D392,0xFF8CE8B8,0xFF9BE7B1)
+ "Rose"->listOf(0xFF180B10,0xFF24121A,0xFF321A25,0xFF50303D,0xFFFFF0F4,0xFFB99AA5,0xFFFF6B9A,0xFFFFA4BE,0xFF9BE7B1)
+ "Mono"->listOf(0xFF090909,0xFF121212,0xFF1D1D1D,0xFF333333,0xFFF4F4F4,0xFF999999,0xFFE0E0E0,0xFFFFFFFF,0xFFB8E0C2)
+ else->listOf(0xFF08090B,0xFF111318,0xFF191C22,0xFF292D35,0xFFF2F3F5,0xFF8A909B,0xFFFF762B,0xFFFFA064,0xFF9BE7B1)
+ }
+ bg=Color(p[0]);panel=Color(p[1]);panel2=Color(p[2]);stroke=Color(p[3]);fg=Color(p[4]);muted=Color(p[5]);orange=Color(p[6]);orangeSoft=Color(p[7]);green=Color(p[8])
+}
+private fun applyCustomAccent(hex:String) { val v=android.graphics.Color.parseColor(if(hex.startsWith("#"))hex else "#$hex");orange=Color(v);orangeSoft=Color(v).copy(alpha=.72f) }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,7 +87,8 @@ class MainActivity : ComponentActivity() {
             openFile = { uri -> readText(uri) },
             saveFile = { uri, text -> writeText(uri, text) },
             runShell = { command -> shell(command) },
-            contact = { openContact() }
+            contact = { openContact() },
+            settingsPrefs = getSharedPreferences("veyra_settings", MODE_PRIVATE)
         ) }
     }
 
@@ -101,7 +115,8 @@ private fun VeyraStudio(
     openFile: (Uri) -> String,
     saveFile: (Uri, String) -> Unit,
     runShell: (String) -> String,
-    contact: () -> Unit
+    contact: () -> Unit,
+    settingsPrefs: android.content.SharedPreferences
 ) {
     var code by remember { mutableStateOf("let total = 0\nfor i in range(1, 6)\n    total += i\nend\nsay total\n") }
     var output by remember { mutableStateOf("Ready. Press Run to execute your VEYRA program.") }
@@ -112,6 +127,12 @@ private fun VeyraStudio(
     var terminalOpen by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("READY") }
     var showSplash by remember { mutableStateOf(true) }
+    var showSettings by remember { mutableStateOf(false) }
+    var themeChoice by remember { mutableStateOf(settingsPrefs.getString("theme","Ember") ?: "Ember") }
+    var editorSize by remember { mutableFloatStateOf(settingsPrefs.getFloat("editor_size",14f)) }
+    var customHex by remember { mutableStateOf(settingsPrefs.getString("custom_hex","#FF762B") ?: "#FF762B") }
+    var effectsEnabled by remember { mutableStateOf(settingsPrefs.getBoolean("effects",true)) }
+    LaunchedEffect(Unit) { applyPalette(themeChoice);visualEffectsEnabled=effectsEnabled;if(themeChoice=="Custom")runCatching{applyCustomAccent(customHex)} }
     LaunchedEffect(Unit) { delay(1900); showSplash = false }
 
     val openLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -145,6 +166,8 @@ private fun VeyraStudio(
                 Box(Modifier.background(Color(0xFF18221B), RoundedCornerShape(50)).border(1.dp, Color(0xFF2C4935), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 6.dp)) {
                     Text("● ONLINE", color = green, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
+                Spacer(Modifier.width(6.dp))
+                SmallAction("⚙", Modifier.width(42.dp)) { showSettings = true }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -174,7 +197,7 @@ private fun VeyraStudio(
                 BasicTextField(
                     value = code, onValueChange = { code = it },
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                    textStyle = androidx.compose.ui.text.TextStyle(color = fg, fontSize = 14.sp, fontFamily = FontFamily.Monospace, lineHeight = 22.sp),
+                    textStyle = androidx.compose.ui.text.TextStyle(color = fg, fontSize = editorSize.sp, fontFamily = FontFamily.Monospace, lineHeight = (editorSize * 1.58f).sp),
                     visualTransformation = VeyraHighlight,
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(orange)
                 )
@@ -216,6 +239,34 @@ private fun VeyraStudio(
             Text("BUILD WITH INTENT.", color = Color(0xFF414650), fontSize = 9.sp, letterSpacing = 2.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
         }
         if (showSplash) VeyraSplash()
+        }
+    }
+
+    if (showSettings) {
+        ToolDialog(title="IDE SETTINGS",subtitle="PERSONALIZATION / SAVED ON DEVICE",onDismiss={showSettings=false}) {
+            Text("COLOR PALETTE",color=orangeSoft,fontSize=10.sp,fontWeight=FontWeight.Bold)
+            listOf("Ember","Cyber Blue","Violet","Emerald","Rose","Mono").forEach { p ->
+                Row(Modifier.fillMaxWidth().clickable { themeChoice=p;applyPalette(p);settingsPrefs.edit().putString("theme",p).apply() }.padding(vertical=7.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Box(Modifier.size(18.dp).background(when(p){"Cyber Blue"->Color(0xFF45B8FF);"Violet"->Color(0xFFB77AFF);"Emerald"->Color(0xFF42D392);"Rose"->Color(0xFFFF6B9A);"Mono"->Color.LightGray;else->Color(0xFFFF762B)},CircleShape))
+                    Spacer(Modifier.width(9.dp));Text(p,color=fg,modifier=Modifier.weight(1f),fontSize=13.sp)
+                    if(themeChoice==p)Text("✓",color=orange)
+                }
+            }
+            Divider(color=stroke)
+            Text("CUSTOM ACCENT · HEX",color=orangeSoft,fontSize=10.sp,fontWeight=FontWeight.Bold)
+            BasicTextField(value=customHex,onValueChange={customHex=it},modifier=Modifier.fillMaxWidth().background(panel2,RoundedCornerShape(8.dp)).padding(10.dp),textStyle=androidx.compose.ui.text.TextStyle(color=fg,fontFamily=FontFamily.Monospace),singleLine=true)
+            SmallAction("Apply custom color",Modifier.fillMaxWidth(),emphasized=true) {
+                runCatching { applyCustomAccent(customHex);themeChoice="Custom";settingsPrefs.edit().putString("theme","Custom").putString("custom_hex",customHex).apply() }.onFailure { status="INVALID HEX COLOR" }
+            }
+            Divider(color=stroke)
+            Text("EDITOR FONT SIZE · ${editorSize.toInt()} SP",color=orangeSoft,fontSize=10.sp,fontWeight=FontWeight.Bold)
+            Slider(value=editorSize,onValueChange={editorSize=it},valueRange=11f..22f,steps=10,onValueChangeFinished={settingsPrefs.edit().putFloat("editor_size",editorSize).apply()},colors=SliderDefaults.colors(thumbColor=orange,activeTrackColor=orange))
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)){Text("Interface effects",color=fg,fontSize=13.sp);Text("Button motion and animated accents",color=muted,fontSize=10.sp)}
+                Switch(checked=effectsEnabled,onCheckedChange={effectsEnabled=it;visualEffectsEnabled=it;settingsPrefs.edit().putBoolean("effects",it).apply()},colors=SwitchDefaults.colors(checkedThumbColor=bg,checkedTrackColor=orange))
+            }
+            SmallAction("Reset settings",Modifier.fillMaxWidth()) { themeChoice="Ember";editorSize=14f;customHex="#FF762B";effectsEnabled=true;applyPalette("Ember");visualEffectsEnabled=true;settingsPrefs.edit().clear().apply() }
+            Text("Настройки сохраняются на устройстве.",color=muted,fontSize=10.sp)
         }
     }
 
@@ -265,7 +316,7 @@ private fun VeyraMark(modifier: Modifier = Modifier) {
 private fun SmallAction(label: String, modifier: Modifier = Modifier, emphasized: Boolean = false, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, label = "buttonScale")
+    val scale by animateFloatAsState(if (visualEffectsEnabled && pressed) 0.96f else 1f, label = "buttonScale")
     Box(modifier.scale(scale).height(42.dp).background(if (emphasized) Color(0xFF2A1A12) else panel2, RoundedCornerShape(11.dp)).border(1.dp, if (emphasized) Color(0xFF704023) else stroke, RoundedCornerShape(11.dp)).clickable(interactionSource = interaction, indication = null, onClick = onClick).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
         Text(label, color = if (emphasized) orangeSoft else fg, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     }
@@ -275,7 +326,7 @@ private fun SmallAction(label: String, modifier: Modifier = Modifier, emphasized
 private fun PrimaryRunButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, label = "runButtonScale")
+    val scale by animateFloatAsState(if (visualEffectsEnabled && pressed) 0.97f else 1f, label = "runButtonScale")
     Box(modifier.scale(scale).height(46.dp).background(orange, RoundedCornerShape(12.dp)).clickable(interactionSource = interaction, indication = null, onClick = onClick).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
         Text("▶  RUN", color = Color(0xFF140B05), fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
     }
@@ -386,6 +437,7 @@ private object VeyraHighlight : VisualTransformation {
 
 @Composable
 private fun VeyraSplash() {
+    if (!visualEffectsEnabled) { Box(Modifier.fillMaxSize().background(bg),contentAlignment=Alignment.Center){VeyraMark(Modifier.size(118.dp))};return }
     val transition = rememberInfiniteTransition(label = "veyraSplash")
     val glow by transition.animateFloat(
         initialValue = 0.62f, targetValue = 1f,
