@@ -13,24 +13,24 @@ class InterpreterTests(unittest.TestCase):
         return output.getvalue()
 
     def test_native_output_and_assignment(self):
-        self.assertEqual(self.run_source('let имя = "Вейра"\nскажи имя\n'), "Вейра\n")
+        self.assertEqual(self.run_source('let имя = "Вейра"\nsay имя\n'), "Вейра\n")
 
     def test_arithmetic_precedence(self):
         self.assertEqual(self.run_source("say 10 + 2 * 3\n"), "16\n")
 
     def test_if_else(self):
-        source = 'when 2 > 1 then\n    say "true"\nиначе\n    say "false"\nвсё\n'
+        source = 'when 2 > 1 then\n    say "true"\nelse\n    say "false"\nend\n'
         self.assertEqual(self.run_source(source), "true\n")
 
     def test_repeat(self):
-        self.assertEqual(self.run_source('repeat 3 times\n    say "!"\nвсё\n'), "!\n!\n!\n")
+        self.assertEqual(self.run_source('repeat 3 times\n    say "!"\nend\n'), "!\n!\n!\n")
 
     def test_function(self):
-        source = "fn сложи(а, б)\n    return а + б\nвсё\nскажи сложи(2, 3)\n"
+        source = "fn сложи(а, б)\n    return а + б\nend\nsay сложи(2, 3)\n"
         self.assertEqual(self.run_source(source), "5\n")
 
     def test_list_and_loop(self):
-        source = "let числа = [4, 5]\nдля number in числа\n    say number\nвсё\n"
+        source = "let числа = [4, 5]\neach number in числа\n    say number\nend\n"
         self.assertEqual(self.run_source(source), "4\n5\n")
 
     def test_unknown_name_is_helpful(self):
