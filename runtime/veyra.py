@@ -96,7 +96,7 @@ class ExprParser:
 
     def expect(self, value: str) -> Token:
         if self.current.value != value:
-            raise VeyraError(f"строка {self.line}, столбец {self.current.column}: ожидалось {value!r}")
+            raise VeyraError(f"строка {self.line}, столбец {self.current.column}: ожиtrueлось {value!r}")
         return self.take()
 
     def parse(self) -> Any:
@@ -141,7 +141,7 @@ class ExprParser:
             self.expect("]")
             left = values
         else:
-            raise VeyraError(f"строка {self.line}, столбец {token.column}: ожидалось значение")
+            raise VeyraError(f"строка {self.line}, столбец {token.column}: ожиtrueлось значение")
 
         while True:
             # Function call and indexing bind tighter than arithmetic.
