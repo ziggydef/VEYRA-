@@ -141,7 +141,7 @@ class ExprParser:
             self.expect("]")
             left = values
         else:
-            raise VeyraError(f"строка {self.line}, столбец {token.column}: ожиtrueлось значение")
+            raise VeyraError(f"строка {self.line}, столбец {token.column}: ожидалось значение")
 
         while True:
             # Function call and indexing bind tighter than arithmetic.
@@ -358,7 +358,7 @@ class Interpreter:
                 continue
 
             if statement.startswith("while "):
-                condition = statement[5:].strip()
+                condition = statement[6:].strip()
                 body, next_index = self.take_block(lines, index + 1, line_number)
                 steps = 0
                 while self.parse_expression(condition, env, line_number):
