@@ -12,7 +12,7 @@ from tkinter import filedialog, messagebox, ttk
 
 ROOT = pathlib.Path(getattr(sys, "_MEIPASS", pathlib.Path(__file__).resolve().parents[1]))
 RUNTIME = ROOT / "runtime" / "veyra.py"
-KEYWORDS = {"if", "else", "while", "for", "in", "fn", "return", "true", "false", "null", "and", "or", "not"}
+KEYWORDS = {"пусть", "скажи", "если", "тогда", "иначе", "всё", "повтори", "раз", "пока", "для", "в", "дело", "верни", "да", "нет", "пусто", "и", "или", "не"}
 
 
 class VeyraIDE(tk.Tk):
