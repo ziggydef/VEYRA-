@@ -23,7 +23,7 @@ class VeyraIDE(tk.Tk):
         self.configure(bg="#17171d")
         self.current_file = None
         self._build_ui()
-        self.editor.insert("1.0", 'let name = "world"\nsay "Hello, " + name + "!"\n')\n')
+        self.editor.insert("1.0", 'let name = "world"\nsay "Hello, " + name + "!"\n')
         self.highlight()
 
     def _build_ui(self):
