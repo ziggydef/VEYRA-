@@ -24,3 +24,12 @@ New, Open, Save, Run, Console, and Shell remain available. Source files use the 
 ## Desktop editor
 
 The Tkinter desktop editor remains a separate desktop target. Android Compose changes do not replace or remove the desktop editor.
+
+
+## Personalization settings
+
+VEYRA Studio includes an on-device settings panel (gear icon). Palette presets:
+Ember, Cyber Blue, Violet, Emerald, Rose, and Mono. A custom accent color can
+be entered as a HEX value. Editor font size is adjustable from 11 to 22 sp.
+Interface motion effects can be disabled. These preferences are stored in
+Android SharedPreferences and restored on the next launch.
