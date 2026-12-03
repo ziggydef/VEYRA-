@@ -185,7 +185,7 @@ class VeyraPlusInterpreter(Interpreter):
                     index += 1
                 if index >= len(lines):
                     raise VeyraError("Python block is not closed with 'end'")
-                code = textwrap.dedent("\\n".join(block))
+                code = textwrap.dedent("\n".join(block))
                 literal = repr(code)
                 normalized.append(f"{indent}let __veyra_python_{index} = python_exec({literal})")
                 index += 1
@@ -225,7 +225,7 @@ class VeyraPlusInterpreter(Interpreter):
                 line = f"{indent}let __veyra_expr_{index + 1} = {expression}"
             normalized.append(line)
             index += 1
-        return "\\n".join(normalized)
+        return "\n".join(normalized)
 
     def run(self, source: str, filename: str = "<memory>") -> Any:
         return super().run(self._normalize(source), filename)
