@@ -27,7 +27,7 @@ jobs:
       - name: Install packaging tool
         run: python -m pip install pyinstaller
       - name: Package IDE
-        run: pyinstaller --onefile --windowed --name VeyraStudio desktop/veyra_ide.py
+        run: python desktop/build.py
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
