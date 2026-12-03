@@ -5,7 +5,6 @@ interop escape hatch to the Python runtime and any modules installed there.
 """
 from __future__ import annotations
 
-import ast
 import math
 import pathlib
 import random
@@ -16,12 +15,12 @@ from typing import Any
 
 from veyra import Interpreter, VeyraError
 
-_COMPOUND = re.compile(r"^(\\s*)(?:let\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*(\\+=|-=|\\*=|/=|%=)\\s*(.+?)\\s*$")
-_INCREMENT = re.compile(r"^(\\s*)(?:let\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*(\\+\\+|--)\\s*$")
-_FOR = re.compile(r"^(\\s*)for\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+in\\s+(.+?)\\s*$")
-_CALL = re.compile(r"^(\\s*)([A-Za-z_][A-Za-z0-9_]*\\s*\\(.*\\))\\s*$")
-_USE = re.compile(r"^\\s*use\\s+([A-Za-z_][A-Za-z0-9_.]*)(?:\\s+as\\s+([A-Za-z_][A-Za-z0-9_]*))?\\s*$")
-_FROM = re.compile(r"^\\s*from\\s+([A-Za-z_][A-Za-z0-9_.]*)\\s+import\\s+([A-Za-z_][A-Za-z0-9_]*(?:\\s*,\\s*[A-Za-z_][A-Za-z0-9_]*)*)\\s*$")
+_COMPOUND = re.compile(r"^(\s*)(?:let\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*(\+=|-=|\*=|/=|%=)\s*(.+?)\s*$")
+_INCREMENT = re.compile(r"^(\s*)(?:let\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*(\+\+|--)\s*$")
+_FOR = re.compile(r"^(\s*)for\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\s+(.+?)\s*$")
+_CALL = re.compile(r"^(\s*)([A-Za-z_][A-Za-z0-9_]*\s*\(.*\))\s*$")
+_USE = re.compile(r"^\s*use\s+([A-Za-z_][A-Za-z0-9_.]*)(?:\s+as\s+([A-Za-z_][A-Za-z0-9_]*))?\s*$")
+_FROM = re.compile(r"^\s*from\s+([A-Za-z_][A-Za-z0-9_.]*)\s+import\s+([A-Za-z_][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z_][A-Za-z0-9_]*)*)\s*$")
 
 
 def _python_exec(source: str, namespace: dict[str, Any]) -> None:
