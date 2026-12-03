@@ -59,7 +59,7 @@ end
 say python_eval("answer")
 say python_eval("encoded")
 """
-        self.assertEqual(self.run_source(source), "12.0\\n{\\"ok\\": true}\\n")
+        self.assertEqual(self.run_source(source), '12.0\\n{"ok": true}\\n')
 
     def test_python_block_can_use_veyra_variables(self):
         source = """let label = "VEYRA"
