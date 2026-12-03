@@ -2,23 +2,27 @@
 
 Last updated: 2026-12-03
 
-This repository is in early development.
+VEYRA is an early-development programming language and IDE project.
 
-## Available in the repository
+## Language
 
-- Beginner README and language reference
-- Python reference interpreter with an interactive prompt
-- Basic desktop editor prototype for Linux and Windows
-- Android Studio project with Compose editor, syntax highlighting, run action and output/console panel
-- Runtime tests and GitHub Actions workflows
+- Native VEYRA keywords and block structure in Russian
+- Own tokenizer, expression parser and evaluator
+- Assignment, output, expressions, conditions, repeat/while/for loops, functions and lists
+- Interactive console and friendly error messages
+- Conformance tests and CI
 
-## Not yet release-ready
+## Applications
 
-- No signed Android APK has been published
-- No verified Windows/Linux installer has been published
-- Android file open/save and full terminal emulator are incomplete
-- Runtime is a Python-shaped prototype, not yet a standalone VEYRA parser
-- Syntax and standard library are not frozen
-- Security sandboxing is not implemented
+- Android Studio project: editor, syntax highlighting, run action and output/console
+- Desktop prototype: Linux and Windows editor with syntax highlighting, file open/save and run action
+- CI workflows for Android and desktop packages
 
-A build artifact is only considered available after CI successfully builds and uploads it.
+## Not release-ready yet
+
+- Android file open/save and editor diagnostics are incomplete
+- Android console is a starter console panel, not a full terminal emulator
+- Desktop installers need release packaging and testing on real devices
+- Language needs more test coverage, modules, formatter and debugger
+- No signed Android APK is considered released until a successful artifact is published
+
