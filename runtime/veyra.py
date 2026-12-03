@@ -34,7 +34,7 @@ TOKEN_RE = re.compile(
 KEYWORDS = {
     "let", "say", "when", "then", "else", "end",
     "repeat", "times", "while", "each", "in", "fn", "return",
-    "true", "false", "nil", "and", "or", "not", "true", "false",
+    "true", "false", "nil", "and", "or", "not",
 }
 
 
@@ -96,7 +96,7 @@ class ExprParser:
 
     def expect(self, value: str) -> Token:
         if self.current.value != value:
-            raise VeyraError(f"строка {self.line}, столбец {self.current.column}: ожиtrueлось {value!r}")
+            raise VeyraError(f"строка {self.line}, столбец {self.current.column}: ожидалось {value!r}")
         return self.take()
 
     def parse(self) -> Any:
@@ -111,9 +111,9 @@ class ExprParser:
             left = token.value
         elif token.kind == "NAME":
             word = token.value
-            if word in ("true", "true"):
+            if word == "true":
                 left = True
-            elif word in ("false", "false"):
+            elif word == "false":
                 left = False
             elif word == "nil":
                 left = None
@@ -251,7 +251,7 @@ class Interpreter:
         try:
             return float(value) if "." in str(value) else int(value)
         except (ValueError, TypeError):
-            raise VeyraError(f"not могу превратить {value!r} in number") from None
+            raise VeyraError(f"не могу превратить {value!r} в число") from None
 
     @staticmethod
     def make_range(*args: int) -> range:
@@ -261,7 +261,7 @@ class Interpreter:
             return range(args[0], args[1])
         if len(args) == 3:
             return range(args[0], args[1], args[2])
-        raise VeyraError("«span» принимает 1, 2 or 3 числа")
+        raise VeyraError("«span» принимает 1, 2 или 3 числа")
 
     def parse_expression(self, source: str, env: dict[str, Any], line: int) -> Any:
         return ExprParser(lex(source, line), env, self, line).parse()
@@ -314,27 +314,27 @@ class Interpreter:
             if statement == "else" or statement == "end":
                 return index
             if statement.startswith("let "):
-                assignment = self.split_assignment(statement[5:].strip())
+                assignment = self.split_assignment(statement[4:].strip())
                 if not assignment:
-                    raise VeyraError(f"строка {line_number}: напиши «let имя = значение»")
+                    raise VeyraError(f"строка {line_number}: напиши «let name = value»")
                 name, expression = assignment
                 if not re.fullmatch(r"[^\W\d]\w*", name, re.UNICODE):
-                    raise VeyraError(f"строка {line_number}: «{name}» not похоже на имя переменной")
+                    raise VeyraError(f"строка {line_number}: «{name}» не похоже на имя переменной")
                 env[name] = self.parse_expression(expression, env, line_number)
                 index += 1
                 continue
             if statement.startswith("say "):
-                expression = statement[6:].strip()
+                expression = statement[4:].strip()
                 print(self.parse_expression(expression, env, line_number))
                 index += 1
                 continue
             if statement.startswith("return"):
-                expression = statement[5:].strip()
+                expression = statement[6:].strip()
                 value = self.parse_expression(expression, env, line_number) if expression else None
                 return ReturnValue(value)
 
             if statement.startswith("when ") and statement.endswith(" then"):
-                condition = statement[4:-6].strip()
+                condition = statement[5:-5].strip()
                 body, next_index = self.take_block(lines, index + 1, line_number)
                 truth = bool(self.parse_expression(condition, env, line_number))
                 if truth:
@@ -348,7 +348,7 @@ class Interpreter:
                 continue
 
             if statement.startswith("repeat ") and statement.endswith(" times"):
-                count = self.parse_expression(statement[8:-4].strip(), env, line_number)
+                count = self.parse_expression(statement[7:-6].strip(), env, line_number)
                 body, next_index = self.take_block(lines, index + 1, line_number)
                 for _ in range(max(0, int(count))):
                     result = self.execute_block(body, env)
