@@ -1,221 +1,249 @@
-# VEYRA — a programming language for humans
+# VEYRA — свой язык программирования
 
-> Small syntax. Clear errors. One language, many platforms.
+**VEYRA** — компактный, человеко-понятный язык с собственными командами и структурой. Он не использует синтаксис Python, JavaScript или C.
 
-VEYRA is an interpreted, beginner-friendly programming language. It aims to make code read almost like plain language while staying useful for real programs.
+Файлы программ имеют расширение \`.vy\`.
 
-**Status:** early development; not a stable 1.0 release.
+> Язык в разработке. Синтаксис ниже — актуальный проект языка; поддерживаемые возможности реализованы в собственном интерпретаторе VEYRA.
 
-## Principles
+## Первая программа
 
-- Readable by default; avoid punctuation-heavy syntax.
-- Short without being cryptic.
-- Helpful errors with line numbers and suggestions.
-- Portable across Android, Linux and Windows.
-- Friendly to beginners.
+Создай файл \`hello.vy\`:
 
-Source files use the .vy extension.
+\`\`\`veyra
+пусть имя = "мир"
+скажи "Привет, " + имя + "!"
+\`\`\`
 
-## Your first program
+Запуск:
 
-```veyra
-name = "world"
-print("Hello, " + name + "!")
-```
-
-Save as hello.vy. Run it with:
-
-```sh
+\`\`\`sh
 python runtime/veyra.py hello.vy
-```
+\`\`\`
 
-Expected output:
+Результат:
 
-```text
-Hello, world!
-```
+\`\`\`text
+Привет, мир!
+\`\`\`
 
-## Language preview
+Здесь нет \`print\`. Команда \`скажи\` выводит результат на экран.
 
-The syntax below describes the intended language. Features marked planned may not yet be implemented by the initial runtime.
+## Основные слова языка
 
-### Values and variables
-
-```veyra
-name = "Mira"
-age = 18
-active = true
-nothing = null
-print(name)
-print(age)
-```
-
-Assignment creates a variable. Names may contain letters, digits and underscores, and cannot begin with a digit. Boolean values are true and false; the empty value is null.
-
-### Numbers and expressions
-
-```veyra
-width = 12
-height = 8
-area = width * height
-print(area)
-print(10 + 2 * 3)
-print((10 + 2) * 3)
-```
-
-Usual arithmetic order applies: parentheses, multiplication/division, then addition/subtraction.
-
-### Text
-
-```veyra
-first = "Ada"
-last = "Lovelace"
-print(first + " " + last)
-```
-
-Strings use double quotes. Plus joins text.
-
-### Conditions (planned)
-
-```veyra
-temperature = 22
-if temperature > 25:
-    print("It's warm")
-else:
-    print("It's comfortable")
-```
-
-### Loops (planned)
-
-```veyra
-for number in 1..5:
-    print(number)
-
-while count < 3:
-    print(count)
-    count = count + 1
-```
-
-### Functions (planned)
-
-```veyra
-fn add(a, b):
-    return a + b
-
-answer = add(20, 22)
-print(answer)
-```
-
-### Lists (planned)
-
-```veyra
-colors = ["red", "green", "blue"]
-print(colors[0])
-```
-
-### Comments
-
-```veyra
-# A comment explains code.
-print("Comments are ignored by the interpreter.")
-```
-
-A hash begins a comment to the end of the line. Semicolons are not required. Newlines separate statements. Indentation is intended to define blocks, like Python.
-
-## Syntax choices
-
-| Feature | VEYRA |
+| VEYRA | Значение |
 |---|---|
-| Extension | .vy |
-| Strings | Double quotes |
-| Comments | # comment |
-| Assignment | name = value |
-| Function declaration | fn name(...): |
-| Boolean values | true, false |
-| Empty value | null |
-| Blocks | Indentation |
-| Output | print(...) |
+| \`пусть\` | создать или изменить переменную |
+| \`скажи\` | вывести значение |
+| \`если\` | проверить условие |
+| \`тогда\` | начать ветку условия |
+| \`иначе\` | альтернативная ветка |
+| \`всё\` | завершить блок |
+| \`повтори\` | повторить действие несколько раз |
+| \`пока\` | повторять, пока условие верно |
+| \`для\` | перебрать элементы |
+| \`дело\` | объявить функцию |
+| \`верни\` | вернуть результат из функции |
+| \`да\` / \`нет\` | логические значения |
+| \`пусто\` | отсутствие значения |
 
-## Project layout
+Команды пишутся по одной на строку. Отступы помогают читать программу, а блоки явно закрываются словом \`всё\`.
 
-```text
-.
-├── README.md
-├── docs/
-│   ├── LANGUAGE.md
-│   ├── ROADMAP.md
-│   └── ARCHITECTURE.md
-├── runtime/
-│   ├── veyra.py
-│   └── tests/
-├── desktop/
-│   └── veyra_ide.py
-├── android/
-└── .github/workflows/
-```
+## Переменные
 
-## Getting started
+\`\`\`veyra
+пусть город = "Минск"
+пусть число = 12
+пусть готово = да
 
-Requirements: Python 3.10+ for the reference runtime and desktop prototype. Android Studio and an Android SDK are needed to build the Android app.
+скажи город
+скажи число
+скажи готово
+\`\`\`
 
-Run a file:
+Переменная создаётся командой \`пусть\`. Повторное объявление с тем же именем меняет значение.
 
-```sh
-python runtime/veyra.py examples/hello.vy
-```
+## Числа и вычисления
 
-Start the interactive prompt:
+\`\`\`veyra
+пусть ширина = 12
+пусть высота = 8
+пусть площадь = ширина * высота
 
-```sh
+скажи площадь
+скажи 10 + 2 * 3
+скажи (10 + 2) * 3
+\`\`\`
+
+Поддерживаются \`+\`, \`-\`, \`*\`, \`/\`, \`//\`, \`%\`, \`**\`.
+
+## Текст
+
+\`\`\`veyra
+пусть имя = "Ада"
+пусть фамилия = "Лавлейс"
+скажи имя + " " + фамилия
+\`\`\`
+
+Текст можно соединять знаком \`+\`.
+
+## Условия
+
+\`\`\`veyra
+пусть возраст = 17
+
+если возраст >= 18 тогда
+    скажи "Можно"
+иначе
+    скажи "Пока нельзя"
+всё
+\`\`\`
+
+Условие начинается словом \`если\`, после него идёт \`тогда\`. Альтернативная ветка начинается с \`иначе\`. Весь блок закрывается \`всё\`.
+
+Сравнения: \`==\`, \`!=\`, \`<\`, \`<=\`, \`>\`, \`>=\`.
+
+Логика: \`и\`, \`или\`, \`не\`.
+
+## Повторение
+
+Повторить действие заданное число раз:
+
+\`\`\`veyra
+повтори 3 раз
+    скажи "VEYRA!"
+всё
+\`\`\`
+
+Повторять, пока условие верно:
+
+\`\`\`veyra
+пусть счёт = 1
+
+пока счёт <= 4
+    скажи счёт
+    пусть счёт = счёт + 1
+всё
+\`\`\`
+
+## Перебор списка
+
+\`\`\`veyra
+пусть цвета = ["красный", "зелёный", "синий"]
+
+для цвет в цвета
+    скажи цвет
+всё
+\`\`\`
+
+## Функции — дела
+
+Функция в VEYRA называется **дело**:
+
+\`\`\`veyra
+дело сложи(а, б)
+    верни а + б
+всё
+
+пусть ответ = сложи(20, 22)
+скажи ответ
+\`\`\`
+
+Функция может принимать параметры и возвращать результат через \`верни\`.
+
+## Списки
+
+\`\`\`veyra
+пусть числа = [10, 20, 30]
+скажи числа[0]
+скажи длина(числа)
+\`\`\`
+
+Индексация начинается с нуля.
+
+## Встроенные дела
+
+| Имя | Что делает |
+|---|---|
+| \`длина(значение)\` | количество элементов |
+| \`текст(значение)\` | преобразовать в текст |
+| \`число(значение)\` | преобразовать в число |
+| \`диапазон(стоп)\` | числа от 0 до стоп |
+| \`диапазон(начало, стоп)\` | числа от начала до стоп |
+| \`максимум(список)\` | наибольшее значение |
+| \`минимум(список)\` | наименьшее значение |
+| \`модуль(число)\` | абсолютное значение |
+| \`округли(число)\` | округлить число |
+
+## Комментарии
+
+\`\`\`veyra
+# Это комментарий
+скажи "Комментарий не выполняется"
+\`\`\`
+
+Символ \`#\` начинает комментарий до конца строки.
+
+## Консоль
+
+Запусти интерактивный режим:
+
+\`\`\`sh
 python runtime/veyra.py
-```
+\`\`\`
 
-At the prompt, type a statement or expression. Use :help for help and :quit to exit.
+Команды консоли:
 
-Run tests:
+- \`:помощь\` — краткая подсказка
+- \`:выход\` — завершить консоль
 
-```sh
-python -m unittest discover -s runtime/tests -v
-```
+## Ошибки
 
-Launch the desktop IDE:
+VEYRA старается объяснять ошибку человеческим языком:
 
-```sh
-python desktop/veyra_ide.py
-```
+\`\`\`text
+Ошибка VEYRA: строка 3: имя «итог» не найдено. Объяви его через «пусть».
+\`\`\`
 
-The desktop prototype includes an editor, run action and output/diagnostics panel. It is a lightweight learning IDE, not a full shell terminal.
+## Архитектура
 
-## IDE goals
+У VEYRA собственный лексер, разбор выражений и интерпретатор. Python используется только как язык реализации runtime, а не как синтаксис пользовательских программ.
 
-- Editor with line numbers and syntax highlighting.
-- Error markers and readable diagnostics.
-- Open and save .vy files.
-- Run the current file.
-- VEYRA REPL/terminal panel.
-- Examples and an offline language guide.
-- Android, Linux and Windows builds.
+Путь исполнения:
 
-The runtime is the source of truth for program behavior. The editor and terminal are interfaces to that runtime.
+1. Текст программы разбивается на токены.
+2. Выражения разбираются собственным парсером VEYRA.
+3. Команды выполняются интерпретатором VEYRA.
+4. Ошибки выводятся с номером строки.
 
-## Helpful errors
+## IDE
 
-Errors should identify the file, line, mistake and a practical suggestion. For example:
+В репозитории есть прототипы:
 
-```text
-hello.vy:3:7
-NameError: I don't know a name called 'total'.
-Tip: create 'total' before using it, or check the spelling.
-```
+- \`android/\` — Android Studio проект
+- \`desktop/\` — редактор для Linux и Windows
+- \`runtime/\` — интерпретатор и консоль
 
-## Roadmap
+Сборки и состояние функций описаны в \`docs/STATUS.md\` и \`docs/ROADMAP.md\`.
 
-See docs/ROADMAP.md. The foundation phase covers the language specification, reference interpreter, tests and first editor prototypes.
+## Быстрый справочник
 
-## Contributing
+\`\`\`veyra
+пусть имя = "мир"
+скажи "Привет, " + имя
 
-Issues and pull requests are welcome. When changing syntax, update the language reference and tests together.
+если имя == "мир" тогда
+    скажи "Условие работает"
+всё
 
-## License
+повтори 2 раз
+    скажи "Повтор"
+всё
 
-A license will be selected before the first public release. Check the repository license notice before redistribution.
+дело привет(кто)
+    верни "Привет, " + кто
+всё
+
+скажи привет("VEYRA")
+\`\`\`
+
