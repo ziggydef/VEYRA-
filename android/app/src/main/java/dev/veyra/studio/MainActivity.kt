@@ -9,7 +9,15 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -83,7 +91,7 @@ class MainActivity : ComponentActivity() {
         return "workspace: ${workspace.absolutePath}\n$ $command\n${result.ifBlank { "(no output)" }}\n[exit $code]"
     }
     private fun openContact() {
-        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ziggydef/VEYRA-")))
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/l_am_ziggy")))
     }
 }
 
@@ -102,6 +110,8 @@ private fun VeyraStudio(
     var consoleOpen by remember { mutableStateOf(false) }
     var terminalOpen by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("READY") }
+    var showSplash by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { delay(1900); showSplash = false }
 
     val openLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) try {
@@ -122,7 +132,8 @@ private fun VeyraStudio(
         background = bg, surface = panel, primary = orange, onPrimary = Color.Black,
         onBackground = fg, onSurface = fg, secondary = orangeSoft
     )) {
-        Column(Modifier.fillMaxSize().background(bg).padding(horizontal = 14.dp, vertical = 10.dp)) {
+        Box(Modifier.fillMaxSize().background(bg)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 VeyraMark(Modifier.size(46.dp))
                 Spacer(Modifier.width(11.dp))
@@ -193,6 +204,8 @@ private fun VeyraStudio(
             }
             Spacer(Modifier.height(5.dp))
             Text("BUILD WITH INTENT.", color = Color(0xFF414650), fontSize = 9.sp, letterSpacing = 2.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+        }
+        if (showSplash) VeyraSplash()
         }
     }
 
@@ -278,21 +291,61 @@ private fun ToolDialog(title: String, subtitle: String, onDismiss: () -> Unit, c
 }
 
 private object VeyraHighlight : VisualTransformation {
-    private val keywords = Regex("\\b(let|say|when|then|else|end|repeat|times|while|each|in|fn|return|true|false|nil|and|or|not)\\b")
-    private val strings = Regex("\"(?:\\\\.|[^\"\\\\])*\"")
-    private val numbers = Regex("\\b\\d+(?:\\.\\d+)?\\b")
-    private val comments = Regex("#[^\\n]*")
+    private val comments = Regex("#[^\n]*")
+    private val strings = Regex("\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'")
+    private val numbers = Regex("\\b(?:0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b")
+    private val keywords = Regex("\\b(let|say|when|then|else|end|repeat|times|while|each|for|in|fn|return|true|false|nil|and|or|not|use|from|import|as|python|async|await|class|new|try|catch|finally|raise|break|continue|pass)\\b")
+    private val builtins = Regex("\\b(range|append|remove|pop|sorted|reversed|join|split|contains|index_of|enumerate|zip|map|filter|sum|all|any|min|max|abs|round|pow|divmod|sqrt|sin|cos|tan|floor|ceil|log|log10|random|random_int|choice|shuffle|clock|sleep|read_file|write_file|file_exists|make_dir|list_files|python_eval|python_exec)\\b")
+    private val functions = Regex("\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()")
+    private val operators = Regex("(\\+=|-=|\\*=|/=|%=|==|!=|<=|>=|\\+\\+|--|=>|[+*/%=<>!-])")
     override fun filter(text: AnnotatedString): TransformedText {
         val styled = buildAnnotatedString {
             append(text)
-            fun colorMatches(regex: Regex, color: Color, bold: Boolean = false) {
-                regex.findAll(text).forEach { m -> addStyle(SpanStyle(color = color, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal), m.range.first, m.range.last + 1) }
+            fun paint(regex: Regex, color: Color, bold: Boolean = false) {
+                regex.findAll(text).forEach { m ->
+                    addStyle(SpanStyle(color = color, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal), m.range.first, m.range.last + 1)
+                }
             }
-            colorMatches(comments, Color(0xFF626A75))
-            colorMatches(strings, Color(0xFFB5E5A8))
-            colorMatches(numbers, orangeSoft)
-            colorMatches(keywords, Color(0xFFFFA064), true)
+            paint(comments, Color(0xFF68727F))
+            paint(strings, Color(0xFFB5E5A8))
+            paint(numbers, Color(0xFFFFB36B))
+            paint(functions, Color(0xFF78C7FF))
+            paint(builtins, Color(0xFFFFC078), true)
+            paint(keywords, Color(0xFFFF8B45), true)
+            paint(operators, Color(0xFFDC9BFF))
         }
         return TransformedText(styled, OffsetMapping.Identity)
+    }
+}
+
+@Composable
+private fun VeyraSplash() {
+    val transition = rememberInfiniteTransition(label = "veyraSplash")
+    val glow by transition.animateFloat(
+        initialValue = 0.58f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(850), RepeatMode.Reverse),
+        label = "logoGlow"
+    )
+    val scale by transition.animateFloat(
+        initialValue = 0.94f, targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse),
+        label = "logoScale"
+    )
+    Box(Modifier.fillMaxSize().background(bg), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier.size(118.dp)
+                    .graphicsLayer { scaleX = scale; scaleY = scale; alpha = glow }
+                    .background(Color(0xFF21140F), RoundedCornerShape(32.dp))
+                    .border(1.dp, orange.copy(alpha = glow), RoundedCornerShape(32.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("V", color = orange, fontSize = 78.sp, fontWeight = FontWeight.Black, letterSpacing = (-5).sp)
+            }
+            Spacer(Modifier.height(22.dp))
+            Text("VEYRA", color = fg, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
+            Spacer(Modifier.height(7.dp))
+            Text("STUDIO  /  LANGUAGE WORKSPACE", color = orangeSoft, fontSize = 9.sp, letterSpacing = 2.sp)
+        }
     }
 }
