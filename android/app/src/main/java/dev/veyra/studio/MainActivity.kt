@@ -94,7 +94,7 @@ private fun VeyraStudio(
     runShell: (String) -> String,
     contact: () -> Unit
 ) {
-    var code by remember { mutableStateOf("let name = \"world\"\nsay \"Hello, \" + name + \"!\"\n") }
+    var code by remember { mutableStateOf("let total = 0\nfor i in range(1, 6)\n    total += i\nend\nsay total\n") }
     var output by remember { mutableStateOf("Ready. Press Run to execute your VEYRA program.") }
     var shellOutput by remember { mutableStateOf("VEYRA Shell • commands run inside the app workspace.\nTry: pwd  |  ls  |  mkdir project") }
     var shellCommand by remember { mutableStateOf("") }
