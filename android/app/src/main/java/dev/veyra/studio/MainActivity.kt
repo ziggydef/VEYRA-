@@ -151,7 +151,7 @@ private fun VeyraStudio(
                 SmallAction("＋ New", Modifier.weight(0.85f)) { code = ""; fileName = "untitled.vy"; status = "NEW FILE" }
                 SmallAction("Open", Modifier.weight(0.85f)) { openLauncher.launch(arrayOf("text/*", "application/octet-stream")) }
                 SmallAction("Save ↓", Modifier.weight(1.05f), emphasized = true) { saveLauncher.launch(fileName.ifBlank { "program.vy" }) }
-                SmallAction("Contact", Modifier.weight(0.9f)) { contact() }
+                SmallAction("Telegram ↗", Modifier.weight(0.9f)) { contact() }
             }
 
             Spacer(Modifier.height(12.dp))
@@ -291,28 +291,84 @@ private fun ToolDialog(title: String, subtitle: String, onDismiss: () -> Unit, c
 }
 
 private object VeyraHighlight : VisualTransformation {
-    private val comments = Regex("#[^\n]*")
-    private val strings = Regex("\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'")
-    private val numbers = Regex("\\b(?:0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b")
-    private val keywords = Regex("\\b(let|say|when|then|else|end|repeat|times|while|each|for|in|fn|return|true|false|nil|and|or|not|use|from|import|as|python|async|await|class|new|try|catch|finally|raise|break|continue|pass)\\b")
-    private val builtins = Regex("\\b(range|append|remove|pop|sorted|reversed|join|split|contains|index_of|enumerate|zip|map|filter|sum|all|any|min|max|abs|round|pow|divmod|sqrt|sin|cos|tan|floor|ceil|log|log10|random|random_int|choice|shuffle|clock|sleep|read_file|write_file|file_exists|make_dir|list_files|python_eval|python_exec)\\b")
-    private val functions = Regex("\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()")
-    private val operators = Regex("(\\+=|-=|\\*=|/=|%=|==|!=|<=|>=|\\+\\+|--|=>|[+*/%=<>!-])")
+    private val keywords = setOf(
+        "let", "say", "when", "then", "else", "end", "repeat", "times", "while",
+        "each", "for", "in", "fn", "return", "break", "continue", "pass",
+        "use", "from", "import", "as", "python", "try", "catch", "finally", "raise"
+    )
+    private val constants = setOf("true", "false", "nil", "null")
+    private val builtins = setOf(
+        "range", "append", "remove", "pop", "sorted", "reversed", "join", "split",
+        "contains", "index_of", "enumerate", "zip", "map", "filter", "sum", "all",
+        "any", "min", "max", "abs", "round", "pow", "divmod", "sqrt", "sin", "cos",
+        "tan", "floor", "ceil", "log", "log10", "random", "random_int", "choice",
+        "shuffle", "clock", "sleep", "read_file", "write_file", "file_exists",
+        "make_dir", "list_files", "python_eval", "python_exec", "type_of"
+    )
+    private val operators = setOf(
+        "+", "-", "*", "/", "%", "=", "==", "!=", "<", ">", "<=", ">=",
+        "+=", "-=", "*=", "/=", "%=", "++", "--", "**", "//"
+    )
+
     override fun filter(text: AnnotatedString): TransformedText {
+        val source = text.text
         val styled = buildAnnotatedString {
-            append(text)
-            fun paint(regex: Regex, color: Color, bold: Boolean = false) {
-                regex.findAll(text).forEach { m ->
-                    addStyle(SpanStyle(color = color, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal), m.range.first, m.range.last + 1)
+            append(source)
+            var i = 0
+            while (i < source.length) {
+                val start = i
+                val ch = source[i]
+                var color: Color? = null
+                var bold = false
+                when {
+                    ch == '#' -> {
+                        while (i < source.length && source[i] != '\n') i++
+                        color = Color(0xFF68727F)
+                    }
+                    ch == '"' || ch == '\'' -> {
+                        val quote = ch
+                        i++
+                        while (i < source.length) {
+                            if (source[i] == '\\' && i + 1 < source.length) i += 2
+                            else if (source[i] == quote) { i++; break }
+                            else i++
+                        }
+                        color = Color(0xFFB5E5A8)
+                    }
+                    ch.isDigit() -> {
+                        i++
+                        while (i < source.length && (source[i].isLetterOrDigit() || source[i] == '.' || source[i] == '_')) i++
+                        color = Color(0xFFFFB36B)
+                    }
+                    ch.isLetter() || ch == '_' -> {
+                        i++
+                        while (i < source.length && (source[i].isLetterOrDigit() || source[i] == '_')) i++
+                        val word = source.substring(start, i)
+                        val next = source.substring(i).dropWhile { it.isWhitespace() }.firstOrNull()
+                        when {
+                            word in keywords -> { color = Color(0xFFFF8B45); bold = true }
+                            word in constants -> { color = Color(0xFFFFA56B); bold = true }
+                            word in builtins -> { color = Color(0xFFFFC078); bold = true }
+                            next == '(' -> color = Color(0xFF78C7FF)
+                        }
+                    }
+                    else -> {
+                        val three = if (i + 2 < source.length) source.substring(i, i + 3) else ""
+                        val two = if (i + 1 < source.length) source.substring(i, i + 2) else ""
+                        val token = when {
+                            three in operators -> three
+                            two in operators -> two
+                            ch.toString() in operators -> ch.toString()
+                            else -> ""
+                        }
+                        if (token.isNotEmpty()) { i += token.length; color = Color(0xFFDC9BFF) }
+                        else i++
+                    }
+                }
+                if (color != null && i > start) {
+                    addStyle(SpanStyle(color = color, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal), start, i)
                 }
             }
-            paint(comments, Color(0xFF68727F))
-            paint(strings, Color(0xFFB5E5A8))
-            paint(numbers, Color(0xFFFFB36B))
-            paint(functions, Color(0xFF78C7FF))
-            paint(builtins, Color(0xFFFFC078), true)
-            paint(keywords, Color(0xFFFF8B45), true)
-            paint(operators, Color(0xFFDC9BFF))
         }
         return TransformedText(styled, OffsetMapping.Identity)
     }
@@ -322,27 +378,39 @@ private object VeyraHighlight : VisualTransformation {
 private fun VeyraSplash() {
     val transition = rememberInfiniteTransition(label = "veyraSplash")
     val glow by transition.animateFloat(
-        initialValue = 0.58f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(850), RepeatMode.Reverse),
+        initialValue = 0.62f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
         label = "logoGlow"
     )
     val scale by transition.animateFloat(
-        initialValue = 0.94f, targetValue = 1.04f,
-        animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse),
+        initialValue = 0.94f, targetValue = 1.035f,
+        animationSpec = infiniteRepeatable(tween(1250), RepeatMode.Reverse),
         label = "logoScale"
+    )
+    val rotation by transition.animateFloat(
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(7000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "ringRotation"
     )
     Box(Modifier.fillMaxSize().background(bg), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                Modifier.size(118.dp)
-                    .graphicsLayer { scaleX = scale; scaleY = scale; alpha = glow }
-                    .background(Color(0xFF21140F), RoundedCornerShape(32.dp))
-                    .border(1.dp, orange.copy(alpha = glow), RoundedCornerShape(32.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("V", color = orange, fontSize = 78.sp, fontWeight = FontWeight.Black, letterSpacing = (-5).sp)
+            Box(Modifier.size(154.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.fillMaxSize()
+                        .graphicsLayer { rotationZ = rotation; alpha = glow }
+                        .border(1.dp, orange.copy(alpha = 0.55f), CircleShape)
+                )
+                Box(
+                    Modifier.size(118.dp)
+                        .graphicsLayer { scaleX = scale; scaleY = scale; alpha = glow }
+                        .background(Color(0xFF21140F), RoundedCornerShape(32.dp))
+                        .border(1.dp, orange.copy(alpha = glow), RoundedCornerShape(32.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("V", color = orange, fontSize = 78.sp, fontWeight = FontWeight.Black, letterSpacing = (-5).sp)
+                }
             }
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(18.dp))
             Text("VEYRA", color = fg, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
             Spacer(Modifier.height(7.dp))
             Text("STUDIO  /  LANGUAGE WORKSPACE", color = orangeSoft, fontSize = 9.sp, letterSpacing = 2.sp)
