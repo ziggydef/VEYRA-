@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+WALLPAPER="/usr/share/backgrounds/veyra/veyra-wallpaper.svg"
+[ -r "$WALLPAPER" ] || exit 0
+command -v xfconf-query >/dev/null 2>&1 || exit 0
+xfconf-query -c xfce4-desktop -l 2>/dev/null | while IFS= read -r property; do
+    case "$property" in
+        */last-image) xfconf-query -c xfce4-desktop -p "$property" -s "$WALLPAPER" 2>/dev/null || true ;;
+        */image-style) xfconf-query -c xfce4-desktop -p "$property" -s 5 2>/dev/null || true ;;
+    esac
+done

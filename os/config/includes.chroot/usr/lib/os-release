@@ -1,0 +1,11 @@
+NAME="VEYRA OS"
+PRETTY_NAME="VEYRA OS 1.0"
+ID=veyra
+ID_LIKE=debian
+VERSION="1.0 (Trixie)"
+VERSION_ID="1.0"
+VERSION_CODENAME=trixie
+DEBIAN_CODENAME=trixie
+HOME_URL="https://github.com/ziggydef/VEYRA-"
+SUPPORT_URL="https://github.com/ziggydef/VEYRA-/issues"
+BUG_REPORT_URL="https://github.com/ziggydef/VEYRA-/issues"

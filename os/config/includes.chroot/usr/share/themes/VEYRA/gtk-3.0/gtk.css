@@ -1,0 +1,14 @@
+@define-color veyra_bg #100d16;
+@define-color veyra_panel #171320;
+@define-color veyra_surface #211a2c;
+@define-color veyra_accent #8e63bd;
+@define-color veyra_text #eee9f4;
+.background { background-color: @veyra_bg; color: @veyra_text; }
+headerbar, .titlebar { background: @veyra_panel; color: @veyra_text; }
+button, .button { background-image: none; background-color: @veyra_surface; color: @veyra_text; border: 1px solid #392e49; border-radius: 7px; }
+button:hover, .button:hover { background-color: #30243e; border-color: @veyra_accent; }
+entry, spinbutton, combobox, textview, treeview, list { background-color: #171320; color: @veyra_text; }
+selection, *:selected { background-color: @veyra_accent; color: #ffffff; }
+menubar, menu, .menu, popover { background-color: @veyra_panel; color: @veyra_text; }
+tooltip { background-color: #241c30; color: @veyra_text; border: 1px solid #62477e; }
+scrollbar slider { background-color: #655078; border-radius: 8px; }

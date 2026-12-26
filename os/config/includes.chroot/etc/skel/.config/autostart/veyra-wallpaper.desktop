@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VEYRA Wallpaper
+Exec=/usr/local/bin/veyra-wallpaper
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

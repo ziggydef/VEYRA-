@@ -1,0 +1,21 @@
+---
+componentName: debian
+welcomeStyleCalamares: true
+strings:
+    productName: VEYRA OS
+    shortProductName: VEYRA
+    version: "1.0"
+    shortVersion: "1.0"
+    bootloaderEntryName: VEYRA OS
+    productUrl: https://github.com/ziggydef/VEYRA-
+    supportUrl: https://github.com/ziggydef/VEYRA-/issues
+    knownIssuesUrl: https://github.com/ziggydef/VEYRA-/issues
+images:
+    productLogo: veyra-os.svg
+    productIcon: veyra-os.svg
+style:
+    sidebarBackground: "#100d16"
+    sidebarText: "#eee9f4"
+    sidebarTextSelect: "#ffffff"
+    sidebarTextHover: "#c7a6e8"
+    windowExpanding: true
