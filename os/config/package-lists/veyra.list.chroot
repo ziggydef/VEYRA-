@@ -70,3 +70,5 @@ wget
 file
 fonts-dejavu-core
 fonts-liberation
+python3
+python3-tk
