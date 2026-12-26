@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=VEYRA Studio
+GenericName=VEYRA Programming Environment
+Comment=Write and run VEYRA .vy programs
+Exec=python3 /usr/share/veyra/desktop/veyra_ide.py
+Icon=applications-development
+Terminal=false
+Categories=Development;IDE;TextEditor;
+MimeType=text/x-veyra;
+StartupNotify=true
