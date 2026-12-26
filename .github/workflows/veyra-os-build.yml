@@ -1,0 +1,60 @@
+name: VEYRA OS 1.0 — Build ISO
+on:
+  push:
+    branches: ["os/**"]
+    paths:
+      - "os/**"
+      - ".github/workflows/veyra-os-build.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Debian 13 / amd64 ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    container:
+      image: debian:trixie-slim
+      options: --privileged
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+      - name: Install host build dependencies
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            live-build debootstrap debian-archive-keyring xorriso squashfs-tools \
+            syslinux-utils syslinux-common isolinux grub-common grub-pc-bin \
+            grub-efi-amd64-bin mtools dosfstools memtest86+ python3 ca-certificates \
+            file rsync qemu-system-x86 ovmf
+          apt-get check
+      - name: Check host tools
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          for tool in lb debootstrap xorriso mksquashfs unsquashfs isohybrid \
+                      grub-mkrescue grub-mkstandalone mcopy mkfs.vfat python3; do
+            command -v "$tool" >/dev/null || { echo "::error::Missing required tool: $tool"; exit 1; }
+          done
+          apt-cache policy calamares calamares-settings-debian firefox-esr
+          df -h .
+      - name: Build VEYRA OS
+        shell: bash
+        run: bash os/scripts/build-iso.sh
+      - name: BIOS and UEFI virtual boot smoke test
+        shell: bash
+        run: bash os/scripts/qemu-smoke-test.sh
+      - name: Upload ISO, checksum and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: veyra-os-1.0-amd64
+          path: |
+            dist/VEYRA-OS-1.0-amd64.iso
+            dist/VEYRA-OS-1.0-amd64.iso.sha256
+            logs/
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 30

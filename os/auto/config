@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+lb config noauto \
+  --mode debian \
+  --system live \
+  --distribution trixie \
+  --architectures amd64 \
+  --binary-image iso-hybrid \
+  --bootloaders "grub-pc grub-efi" \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --linux-flavours amd64 \
+  --apt-recommends true \
+  --apt-secure true \
+  --apt-source-archives false \
+  --iso-application "VEYRA OS 1.0" \
+  --iso-publisher "Developed by Ziggy" \
+  --iso-volume "VEYRA_OS_1.0" \
+  --bootappend-live "boot=live components username=veyra hostname=veyra locales=en_US.UTF-8 keyboard-layouts=us timezone=Etc/UTC quiet splash console=tty0 console=ttyS0,115200" \
+  --bootappend-live-failsafe "boot=live components username=veyra hostname=veyra locales=en_US.UTF-8 keyboard-layouts=us timezone=Etc/UTC nomodeset noapic noacpi irqpoll console=tty0 console=ttyS0,115200" \
+  "$@"

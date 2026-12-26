@@ -1,0 +1,11 @@
+/os/chroot/
+/os/binary/
+/os/cache/
+/os/live-image-*.iso
+/os/*.contents
+/os/*.packages
+/os/*.manifest
+/os/*.build
+/dist/
+/logs/
+*.log
