@@ -1,7 +1,7 @@
-active_color=#20182d
-inactive_color=#15111d
-active_text_color=#f4eef9
-inactive_text_color=#aaa0b6
+active_color=#20242b
+inactive_color=#13161b
+active_text_color=#f4f5f6
+inactive_text_color=#a4aab2
 title_vertical_offset_active=2
 title_vertical_offset_inactive=2
 button_offset=4

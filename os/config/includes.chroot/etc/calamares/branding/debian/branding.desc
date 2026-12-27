@@ -14,8 +14,8 @@ images:
     productLogo: veyra-os.svg
     productIcon: veyra-os.svg
 style:
-    sidebarBackground: "#100d16"
-    sidebarText: "#eee9f4"
+    sidebarBackground: "#0b0d10"
+    sidebarText: "#f1f3f5"
     sidebarTextSelect: "#ffffff"
-    sidebarTextHover: "#c7a6e8"
+    sidebarTextHover: "#ff9b62"
     windowExpanding: true

@@ -4,13 +4,13 @@ install -d -m 0755 /etc/sudoers.d
 printf '%s\n' 'veyra ALL=(root) NOPASSWD: /usr/bin/calamares' > /etc/sudoers.d/veyra-installer
 chmod 0440 /etc/sudoers.d/veyra-installer
 if command -v visudo >/dev/null 2>&1; then visudo -cf /etc/sudoers.d/veyra-installer; fi
-install -d -m 0755 /etc/lightdm/lightdm.conf.d
-cat > /etc/lightdm/lightdm.conf.d/20-veyra-autologin.conf <<'EOF'
-[Seat:*]
-autologin-user=veyra
-autologin-user-timeout=0
-user-session=xfce
-greeter-session=lightdm-gtk-greeter
+install -d -m 0755 /etc/lightdm
+cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'EOF'
+[greeter]
+background=/usr/share/backgrounds/veyra/veyra-wallpaper.svg
+theme-name=VEYRA
+icon-theme-name=Adwaita
+font-name=DejaVu Sans 10
 EOF
 install -d -m 0755 /usr/share/applications
 cat > /usr/share/applications/veyra-installer.desktop <<'EOF'

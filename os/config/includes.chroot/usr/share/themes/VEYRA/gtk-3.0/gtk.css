@@ -1,14 +1,14 @@
-@define-color veyra_bg #100d16;
-@define-color veyra_panel #171320;
-@define-color veyra_surface #211a2c;
-@define-color veyra_accent #8e63bd;
-@define-color veyra_text #eee9f4;
+@define-color veyra_bg #0b0d10;
+@define-color veyra_panel #14171c;
+@define-color veyra_surface #1c2026;
+@define-color veyra_accent #ff7626;
+@define-color veyra_text #f1f3f5;
 .background { background-color: @veyra_bg; color: @veyra_text; }
 headerbar, .titlebar { background: @veyra_panel; color: @veyra_text; }
-button, .button { background-image: none; background-color: @veyra_surface; color: @veyra_text; border: 1px solid #392e49; border-radius: 7px; }
-button:hover, .button:hover { background-color: #30243e; border-color: @veyra_accent; }
-entry, spinbutton, combobox, textview, treeview, list { background-color: #171320; color: @veyra_text; }
-selection, *:selected { background-color: @veyra_accent; color: #ffffff; }
+button, .button { background-image: none; background-color: @veyra_surface; color: @veyra_text; border: 1px solid #343a44; border-radius: 7px; }
+button:hover, .button:hover { background-color: #2b3038; border-color: @veyra_accent; }
+entry, spinbutton, combobox, textview, treeview, list { background-color: #171a20; color: @veyra_text; }
+selection, *:selected { background-color: @veyra_accent; color: #171717; }
 menubar, menu, .menu, popover { background-color: @veyra_panel; color: @veyra_text; }
-tooltip { background-color: #241c30; color: @veyra_text; border: 1px solid #62477e; }
-scrollbar slider { background-color: #655078; border-radius: 8px; }
+tooltip { background-color: #20242b; color: @veyra_text; border: 1px solid #ff7626; }
+scrollbar slider { background-color: #59616c; border-radius: 8px; }
