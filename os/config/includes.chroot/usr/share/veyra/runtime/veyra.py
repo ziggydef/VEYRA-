@@ -6,6 +6,7 @@ from __future__ import annotations
 import pathlib
 import re
 import sys
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -244,7 +245,20 @@ class Interpreter:
             "bottom": min,
             "absolute": abs,
             "near": round,
+            "say": print,
+            "sleep": self.safe_sleep,
+            "input": input,
         }
+
+    @staticmethod
+    def safe_sleep(seconds: int | float) -> None:
+        try:
+            delay = float(seconds)
+        except (TypeError, ValueError):
+            raise VeyraError("sleep() ждёт число секунд") from None
+        if delay < 0 or delay > 3600:
+            raise VeyraError("sleep() допускает задержку от 0 до 3600 секунд")
+        time.sleep(delay)
 
     @staticmethod
     def to_number(value: Any) -> int | float:
@@ -371,6 +385,27 @@ class Interpreter:
                 index = next_index
                 continue
 
+            if statement.startswith("for "):
+                match = re.fullmatch(r"for\s+([^\W\d]\w*)\s+in\s+(.+?)\.\.(.+)", statement, re.UNICODE)
+                if not match:
+                    raise VeyraError(f"строка {line_number}: используй «for name in start..end»")
+                name, first_expr, last_expr = match.groups()
+                first = self.parse_expression(first_expr.strip(), env, line_number)
+                last = self.parse_expression(last_expr.strip(), env, line_number)
+                if not isinstance(first, int) or not isinstance(last, int):
+                    raise VeyraError(f"строка {line_number}: границы for должны быть целыми числами")
+                if abs(last - first) > 100000:
+                    raise VeyraError(f"строка {line_number}: цикл ограничен 100001 итерацией")
+                body, next_index = self.take_block(lines, index + 1, line_number)
+                step = 1 if last >= first else -1
+                for item in range(first, last + step, step):
+                    env[name] = item
+                    result = self.execute_block(body, env)
+                    if isinstance(result, ReturnValue):
+                        return result
+                index = next_index
+                continue
+
             if statement.startswith("each ") and " in " in statement:
                 header = statement[4:]
                 name, expression = header.split(" in ", 1)
@@ -397,6 +432,11 @@ class Interpreter:
                 index = next_index
                 continue
 
+            if re.match(r"^[A-Za-z_]\w*\s*\(", statement):
+                self.parse_expression(statement, env, line_number)
+                index += 1
+                continue
+
             raise VeyraError(f"строка {line_number}: не понимаю «{statement}». Проверь команду.")
         return None
 
@@ -404,7 +444,7 @@ class Interpreter:
         depth = 0
         for index in range(start, len(lines)):
             text = lines[index][1]
-            if (text.startswith("when ") and text.endswith(" then")) or text.startswith("repeat ") or text.startswith("while ") or text.startswith("each ") or text.startswith("fn "):
+            if (text.startswith("when ") and text.endswith(" then")) or text.startswith("repeat ") or text.startswith("while ") or text.startswith("each ") or text.startswith("for ") or text.startswith("fn "):
                 depth += 1
             elif text == "end":
                 if depth == 0:
@@ -442,7 +482,7 @@ def repl() -> int:
         if line.strip() in (":выход", ":quit"):
             return 0
         if line.strip() in (":помощь", ":help"):
-            print("Команды: let, say, when ... then, repeat ... times, fn ...(...), end")
+            print("Команды: let, say(...), when ... then, for name in 1..5, repeat ... times, fn ...(...), sleep(seconds), end")
             continue
         if not line.strip():
             continue
