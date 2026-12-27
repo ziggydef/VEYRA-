@@ -18,7 +18,7 @@ KEYWORDS = {"let", "say", "when", "then", "else", "end", "repeat", "times", "whi
 class VeyraIDE(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("VEYRA Studio")
+        self.title("VEYRA IDE")
         self.geometry("1000x700")
         self.configure(bg="#17171d")
         self.current_file = None
@@ -35,10 +35,14 @@ class VeyraIDE(tk.Tk):
         body = tk.PanedWindow(self, orient="vertical", bg="#17171d", sashwidth=6)
         body.pack(fill="both", expand=True, padx=8, pady=8)
         editor_frame = tk.Frame(body, bg="#17171d")
+        self.gutter = tk.Text(editor_frame, width=4, wrap="none", bg="#20202a", fg="#777786",
+                              font=("Consolas", 13), padx=8, pady=12, borderwidth=0,
+                              state="disabled", takefocus=0)
+        self.gutter.pack(side="left", fill="y")
         self.editor = tk.Text(editor_frame, wrap="none", undo=True, bg="#17171d", fg="#e7e7ef",
                               insertbackground="#ffffff", font=("Consolas", 13), padx=12, pady=12,
                               borderwidth=0, tabs=("4c",))
-        self.editor.pack(fill="both", expand=True)
+        self.editor.pack(side="right", fill="both", expand=True)
         self.editor.bind("<KeyRelease>", lambda event: self.highlight())
         body.add(editor_frame, stretch="always")
 
@@ -56,7 +60,16 @@ class VeyraIDE(tk.Tk):
         self.editor.tag_configure("number", foreground="#f78c6c")
         self.editor.tag_configure("comment", foreground="#676778")
 
+    def update_line_numbers(self):
+        count = int(self.editor.index("end-1c").split(".")[0])
+        numbers = "\\n".join(str(number) for number in range(1, count + 1))
+        self.gutter.configure(state="normal")
+        self.gutter.delete("1.0", "end")
+        self.gutter.insert("1.0", numbers)
+        self.gutter.configure(state="disabled")
+
     def highlight(self):
+        self.update_line_numbers()
         source = self.editor.get("1.0", "end-1c")
         for tag in ("keyword", "string", "number", "comment"):
             self.editor.tag_remove(tag, "1.0", "end")
