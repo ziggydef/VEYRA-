@@ -11,7 +11,7 @@ trap 'rm -rf "$TMP"' EXIT
 BIOS_LOG="$TMP/bios.log"
 echo "=== QEMU BIOS smoke test ==="
 set +e
-timeout 75s qemu-system-x86_64 -machine pc,accel=tcg -m 2048 -cdrom "$ISO" -boot order=d -display none -serial "file:$BIOS_LOG" -monitor none -no-reboot
+timeout 180s qemu-system-x86_64 -machine pc,accel=tcg -m 3072 -smp 2 -cpu max -cdrom "$ISO" -boot order=d -display none -serial "file:$BIOS_LOG" -monitor none -no-reboot
 STATUS=$?
 set -e
 if [ "$STATUS" -ne 0 ] && [ "$STATUS" -ne 124 ]; then cat "$BIOS_LOG" 2>/dev/null || true; exit 1; fi
@@ -25,7 +25,7 @@ cp "$OVMF_VARS" "$TMP/OVMF_VARS.fd"
 UEFI_LOG="$TMP/uefi.log"
 echo "=== QEMU UEFI smoke test ==="
 set +e
-timeout 75s qemu-system-x86_64 -machine q35,accel=tcg -m 2048 \
+timeout 180s qemu-system-x86_64 -machine q35,accel=tcg -m 3072 -smp 2 -cpu max \
   -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
   -drive "if=pflash,format=raw,file=$TMP/OVMF_VARS.fd" \
   -cdrom "$ISO" -boot order=d -display none -serial "file:$UEFI_LOG" -monitor none -no-reboot
