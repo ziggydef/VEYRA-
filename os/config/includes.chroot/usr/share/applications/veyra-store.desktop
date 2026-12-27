@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=VEYRA Store
+Comment=Install and manage Debian applications
+Exec=synaptic-pkexec
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;
+StartupNotify=true

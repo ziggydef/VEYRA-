@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=VEYRA Files
+Comment=Browse files and mounted storage
+Exec=thunar
+Icon=system-file-manager
+Terminal=false
+Categories=System;FileManager;
+StartupNotify=true

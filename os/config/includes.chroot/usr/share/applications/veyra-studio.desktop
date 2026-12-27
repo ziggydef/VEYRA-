@@ -1,10 +1,10 @@
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=VEYRA Studio
-GenericName=VEYRA Programming Environment
+Name=VEYRA IDE
+GenericName=VEYRA Integrated Development Environment
 Comment=Write and run VEYRA .vy programs
-Exec=python3 /usr/share/veyra/desktop/veyra_ide.py
+Exec=veyra-ide
 Icon=applications-development
 Terminal=false
 Categories=Development;IDE;TextEditor;

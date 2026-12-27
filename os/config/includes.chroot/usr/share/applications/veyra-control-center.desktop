@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=VEYRA Control Center
+Comment=Manage VEYRA OS and launch system tools
+Exec=veyra-control-center
+Icon=veyra-os
+Terminal=false
+Categories=Settings;System;
+StartupNotify=true

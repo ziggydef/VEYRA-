@@ -62,7 +62,7 @@ class VeyraIDE(tk.Tk):
 
     def update_line_numbers(self):
         count = int(self.editor.index("end-1c").split(".")[0])
-        numbers = "\\n".join(str(number) for number in range(1, count + 1))
+        numbers = "\n".join(str(number) for number in range(1, count + 1))
         self.gutter.configure(state="normal")
         self.gutter.delete("1.0", "end")
         self.gutter.insert("1.0", numbers)
